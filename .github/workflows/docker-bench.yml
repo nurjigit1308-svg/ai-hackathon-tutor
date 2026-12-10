@@ -1,0 +1,56 @@
+name: Docker bench
+
+# Собирает образ решения так же, как жюри (репозиторий + model.gguf из релиза),
+# запускает его в лимитах ТЗ (4 CPU, 8 ГБ, read-only, без сети) и гоняет бенч на data/check.csv.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Тег релиза с model.gguf (пусто — базовая модель)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: model.gguf из релиза
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.release_tag }}" -p model.gguf -D models
+
+      - name: Сборка образа
+        run: docker build -t team-image .
+
+      - name: Запуск в лимитах ТЗ
+        run: |
+          docker network create --internal evalnet
+          docker run -d --name tutor --network=evalnet \
+            --cpuset-cpus=0-3 --cpus=4 --memory=8g --memory-swap=8g \
+            --read-only --tmpfs /tmp:size=512m team-image
+          for i in $(seq 1 90); do
+            docker exec tutor curl -sf http://127.0.0.1:8000/health && break; sleep 1
+          done
+          echo "Готов через ${i} с"
+
+      - name: Бенч
+        run: |
+          docker pull -q python:3.12-slim
+          docker run --rm --network=container:tutor -v "$PWD:/w" -w /w python:3.12-slim \
+            sh -c "pip install -q requests && python -m bench.run_bench --url http://127.0.0.1:8000 --csv data/check.csv --examples 3"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-report
+          path: |
+            BENCH_REPORT.md
+            bench_results.json
+            reports/
