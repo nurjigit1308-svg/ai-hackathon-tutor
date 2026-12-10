@@ -38,13 +38,17 @@ jobs:
           for i in $(seq 1 90); do
             docker exec tutor curl -sf http://127.0.0.1:8000/health && break; sleep 1
           done
-          echo "Готов через ${i} с"
+          docker exec tutor curl -sf http://127.0.0.1:8000/health || { docker logs tutor; exit 1; }
+          echo "Готов через ${i} с (лимит ТЗ на загрузку — 60 с)"
 
       - name: Бенч
         run: |
-          docker pull -q python:3.12-slim
-          docker run --rm --network=container:tutor -v "$PWD:/w" -w /w python:3.12-slim \
-            sh -c "pip install -q requests && python -m bench.run_bench --url http://127.0.0.1:8000 --csv data/check.csv --examples 3"
+          # у контейнера бенча нет интернета (сеть образа изолирована) — зависимости ставим заранее
+          docker run --rm -v /tmp/pydeps:/deps python:3.12-slim pip install -q --target /deps requests
+          docker run --rm --network=container:tutor -v "$PWD:/w" -v /tmp/pydeps:/deps -e PYTHONPATH=/deps \
+            -w /w python:3.12-slim \
+            python -m bench.run_bench --url http://127.0.0.1:8000 --csv data/check.csv --examples 3
+          docker logs tutor 2>&1 | tail -n 20
 
       - uses: actions/upload-artifact@v4
         if: always()
