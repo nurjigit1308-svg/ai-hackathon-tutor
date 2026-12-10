@@ -22,8 +22,17 @@ def looks_kazakh(text: str) -> bool:
     return any(ch in KAZAKH_LETTERS for ch in text.lower())
 
 
+# Иероглифы, кана, хангыль, арабица и т. п.: маленькая модель иногда «срывается» в них.
+# Латиница и греческий допустимы — это формулы (pH, Kₐ, α, π).
+_FOREIGN = re.compile(r"[֐-ࣿ฀-࿿぀-ヿ㐀-鿿가-힯豈-﫿＀-￯]")
+
+
+def foreign_script(text: str) -> bool:
+    return bool(_FOREIGN.search(text))
+
+
 def language_ok(text: str, language: str) -> bool:
-    return looks_kazakh(text) == (language == "kk")
+    return looks_kazakh(text) == (language == "kk") and not foreign_script(text)
 
 
 def _close(a: Fraction, b: Fraction, rel: Fraction) -> bool:
