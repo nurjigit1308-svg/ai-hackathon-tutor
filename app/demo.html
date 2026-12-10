@@ -340,7 +340,9 @@ async function send(help=false){
   const typing = add('<span class="typing"><i></i><i></i><i></i></span>'); typing.querySelector(".bubble").style.padding = "0";
   const t0 = performance.now();
   try{
-    const a = await (help ? cur.pre : ask({language:cur.lang, task:cur.task, subject:cur.subject,
+    const explain = () => ask({language:cur.lang, task:cur.task, subject:cur.subject, correct_answer:cur.correct || null, student_answer:null});
+    // Заранее подготовленное объяснение могло не дойти (сервис перезапускали) — тогда спрашиваем заново.
+    const a = await (help ? cur.pre.catch(explain) : ask({language:cur.lang, task:cur.task, subject:cur.subject,
                                           correct_answer:cur.correct || null, student_answer:ans}));
     if(help) cur.pre = ask({language:cur.lang, task:cur.task, subject:cur.subject, correct_answer:cur.correct || null, student_answer:null});
     const sec = ((performance.now()-t0)/1000).toFixed(1);
