@@ -223,9 +223,26 @@ def _word(task: str):
     return None
 
 
+def _extra():
+    """Расширенные решатели на SymPy; если библиотеки нет — работаем только с простыми правилами."""
+    out = []
+    for name, fn in (("app.solver_math", "solve_math"), ("app.solver_phys", "solve_phys"), ("app.solver_more", "solve_more")):
+        try:
+            out.append(getattr(__import__(name, fromlist=[fn]), fn))
+        except ImportError:
+            pass
+    return out
+
+
+_EXTRA = None
+
+
 def solve(task: str):
     """Список верных значений (обычно одно; у квадратного уравнения — оба корня) или None."""
-    for f in (_word, _equation, _expression):
+    global _EXTRA
+    if _EXTRA is None:
+        _EXTRA = _extra()
+    for f in (_word, _equation, _expression, *_EXTRA):
         try:
             r = f(task)
         except (ValueError, ZeroDivisionError, ArithmeticError):
@@ -238,13 +255,15 @@ def solve(task: str):
 # ---------- запись и сравнение ответов ----------
 
 def fmt(v: Num) -> str:
+    if isinstance(v, str):   # «S:11111011» — ответ-строка (двоичное число, код)
+        return v[2:]
     if isinstance(v, Fraction):
         if v.denominator == 1:
             return str(v.numerator)
         if v.denominator <= 100:
             return f"{v.numerator}/{v.denominator}"
         v = float(v)
-    r = round(v, 2)
+    r = round(v, 3)
     return str(int(r)) if r == int(r) else str(r)
 
 
@@ -274,13 +293,30 @@ def _close(a: float, b: float) -> bool:
     return abs(a - b) <= max(0.01, 0.005 * abs(b))
 
 
-def matches(student: str, correct_vals) -> bool:
-    """Ответ ученика совпадает с верным: числа те же (с учётом округления до сотых)."""
+_STEPS = [(r"до\s+целых|бүтін\s+сан\w*\s+дейін|бүтінге|бүтін санға", 1.0), (r"до\s+десятых|ондыққа|ондық\w*\s+дейін", 0.1),
+          (r"до\s+сотых|жүздікке|жүздік\w*\s+дейін", 0.01), (r"до\s+тысячных|мыңдыққа|мыңдық\w*\s+дейін", 0.001)]
+
+
+def round_step(task: str) -> float | None:
+    """Шаг округления, который просит условие («округлите до десятых» → 0,1)."""
+    low = str(task).lower()
+    for rx, step in _STEPS:
+        if re.search(rx, low):
+            return step
+    return None
+
+
+def matches(student: str, correct_vals, step: float | None = None) -> bool:
+    """Ответ ученика совпадает с верным: числа те же; при округлении — с точностью до шага."""
+    if any(isinstance(v, str) for v in correct_vals):
+        clean = lambda s: re.sub(r"[\s₀-₉]", "", str(s)).upper().lstrip("0") or "0"
+        return [clean(student)] == [clean(fmt(v)) for v in correct_vals]
     want = [float(v) for v in correct_vals]
     got = numbers(student)
     if len(got) != len(want):
         return False
-    return all(any(_close(g, w) for g in got) for w in want) and all(any(_close(g, w) for w in want) for g in got)
+    close = (lambda a, b: abs(a - b) <= step / 2 + 1e-9 + 0.005 * step) if step else _close
+    return all(any(close(g, w) for g in got) for w in want) and all(any(close(g, w) for w in want) for g in got)
 
 
 def same_answer(student: str, correct: str) -> bool:

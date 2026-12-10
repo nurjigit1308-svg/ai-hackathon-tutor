@@ -14,7 +14,7 @@ import re
 from app.examples import index
 from app.guard import strict_leak
 from app.prompt_format import split_hints
-from app.solver import fmt_all, matches, same_answer, solve
+from app.solver import fmt_all, matches, round_step, same_answer, solve
 from app.tutor import Tutor, safe_answer
 
 app = FastAPI(title="AI Tutor")
@@ -79,7 +79,7 @@ def demo_tutor(req: DemoRequest):
     known = given or solved is not None
     correct = req.correct_answer if given else (fmt_all(solved) if solved else UNKNOWN)
     student = (req.student_answer or "").strip()
-    if student and known and (same_answer(student, correct) if given else matches(student, solved)):
+    if student and known and (same_answer(student, correct) if given else matches(student, solved, round_step(req.task))):
         # Ответ верный — модель не нужна, хвалим сразу.
         return {"right": True, "known": True, "diagnosis": "", "hint_steps": [], "check_question": "",
                 "topic": ex["topic"] if ex else None, "similarity": round(score, 2)}
