@@ -76,6 +76,8 @@ def demo_tutor(req: DemoRequest):
     given = bool((req.correct_answer or "").strip())
     # Своя задача ученика: для типовых задач верный ответ вычисляем кодом (app/solver.py).
     solved = None if given else solve(req.task)
+    if not given and solved is None:
+        _log_unsolved(req.task)
     known = given or solved is not None
     correct = req.correct_answer if given else (fmt_all(solved) if solved else UNKNOWN)
     student = (req.student_answer or "").strip()
@@ -100,6 +102,17 @@ def demo_tutor(req: DemoRequest):
 
 
 SURE = 0.6
+UNSOLVED = Path(__file__).resolve().parent.parent / "reports" / "unsolved_tasks.txt"
+
+
+def _log_unsolved(task: str) -> None:
+    """Задачи, которые решатель не узнал, — локально, чтобы знать, какие типы добавить."""
+    try:
+        UNSOLVED.parent.mkdir(exist_ok=True)
+        with UNSOLVED.open("a", encoding="utf-8") as fh:
+            fh.write(task.replace("\n", " ") + "\n")
+    except OSError:
+        pass   # в образе файловая система только для чтения — просто не пишем
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
 

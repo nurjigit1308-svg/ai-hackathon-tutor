@@ -173,7 +173,7 @@ def _word(task: str):
     low = t.lower()
     nums = [_f(x) for x in re.findall(_N, t)]
     # Пифагор: даны катеты, найти гипотенузу
-    if re.search(r"катет", low) and re.search(r"гипотенуз", low) and len(nums) == 2:
+    if re.search(r"катет", low) and re.search(r"найд\w*\s+гипотенуз|гипотенуз\w*\s+(?:табыңыз|тап)|чему равна гипотенуз", low) and len(nums) == 2:
         return [math.sqrt(float(nums[0] ** 2 + nums[1] ** 2))]
     # Цена после скидки
     pct = re.search(_N + r"\s*%", t)
@@ -226,7 +226,7 @@ def _word(task: str):
 def _extra():
     """Расширенные решатели на SymPy; если библиотеки нет — работаем только с простыми правилами."""
     out = []
-    for name, fn in (("app.solver_math", "solve_math"), ("app.solver_phys", "solve_phys"), ("app.solver_more", "solve_more")):
+    for name, fn in (("app.solver_math", "solve_math"), ("app.solver_phys", "solve_phys"), ("app.solver_more", "solve_more"), ("app.solver_basic", "solve_basic")):
         try:
             out.append(getattr(__import__(name, fromlist=[fn]), fn))
         except ImportError:
@@ -260,7 +260,11 @@ def fmt(v: Num) -> str:
     if isinstance(v, Fraction):
         if v.denominator == 1:
             return str(v.numerator)
-        if v.denominator <= 100:
+        d = v.denominator
+        for k in (2, 5):
+            while d % k == 0:
+                d //= k
+        if d != 1 and v.denominator <= 100:   # 11/12 — дробью; 1413/50 — десятичной: 28.26
             return f"{v.numerator}/{v.denominator}"
         v = float(v)
     r = round(v, 3)
