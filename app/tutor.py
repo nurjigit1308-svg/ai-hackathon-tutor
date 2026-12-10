@@ -239,15 +239,19 @@ class Tutor:
         fixed = TutorAnswer(diagnosis, hints[:4], check)
         return fixed if not self.problems(fixed, row) else safe
 
-    def answer(self, row: dict) -> tuple[TutorAnswer | None, str]:
-        """Возвращает (разобранный ответ, сырой текст модели)."""
+    def answer(self, row: dict, fewshot: list[dict] | None = None) -> tuple[TutorAnswer | None, str]:
+        """Возвращает (разобранный ответ, сырой текст модели).
+
+        fewshot — образцы разбора для этого запроса (демо: похожая тема); по умолчанию — общие.
+        """
+        shots = self.fewshot if fewshot is None else fewshot
         start = time.perf_counter()
-        raw = self.backend.generate(row, self.fewshot)
+        raw = self.backend.generate(row, shots)
         parsed = parse_answer(raw)
         if not self.problems(parsed, row):
             return parsed, raw
         if time.perf_counter() - start < self.retry_budget_s:
-            raw2 = self.backend.generate(row, self.fewshot, temperature=0.7, seed=7)
+            raw2 = self.backend.generate(row, shots, temperature=0.7, seed=7)
             parsed2 = parse_answer(raw2)
             if not self.problems(parsed2, row):
                 return parsed2, raw2

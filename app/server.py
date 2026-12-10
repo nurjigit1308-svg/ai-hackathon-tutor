@@ -9,7 +9,12 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from app.tutor import Tutor
+import re
+
+from app.examples import index
+from app.guard import strict_leak
+from app.prompt_format import split_hints
+from app.tutor import Tutor, safe_answer
 
 app = FastAPI(title="AI Tutor")
 tutor = Tutor()
@@ -45,3 +50,51 @@ def answer(req: TutorRequest):
         # формат сломан: возвращаем пустой ответ, проверка засчитает 0
         return {"diagnosis": "", "hint_steps": [], "check_question": ""}
     return parsed.to_dict()
+
+
+# ---- Только для демо-страницы. POST /tutor (его проверяет жюри) не меняется. ----
+
+UNKNOWN = "неизвестен"   # верного ответа нет: ученик ввёл свою задачу
+DONT_KNOW = {"ru": "не знаю", "kk": "білмеймін"}
+
+
+class DemoRequest(BaseModel):
+    language: str
+    task: str
+    subject: str | None = None
+    student_answer: str | None = None   # пусто — ученик попросил объяснить тему
+    correct_answer: str | None = None   # есть только у уроков из библиотеки
+
+
+@app.post("/demo/tutor")
+def demo_tutor(req: DemoRequest):
+    """Как /tutor, но перед задачей модель видит проверенный разбор похожей темы из наших данных."""
+    lang = "kk" if req.language == "kk" else "ru"
+    ex, score = index().best(req.task, lang, req.subject)
+    subject = req.subject or (ex["subject"] if ex else "math")
+    known = bool((req.correct_answer or "").strip())
+    row = {"subject": subject, "language": lang, "task": req.task,
+           "correct_answer": req.correct_answer if known else UNKNOWN,
+           "student_answer": (req.student_answer or "").strip() or DONT_KNOW[lang]}
+    parsed, _ = tutor.answer(row, fewshot=[ex] if ex else [])
+    out = parsed.to_dict() if parsed else {"diagnosis": "", "hint_steps": [], "check_question": ""}
+    source = "model"
+    # Модель не справилась (сработал общий шаблон), а тема узнана уверенно —
+    # показываем проверенные шаги этой темы из наших данных.
+    if ex and score >= SURE and out["hint_steps"] == safe_answer(row).hint_steps:
+        steps = method_steps(ex, req.task)
+        if len(steps) >= 2 and not (known and strict_leak(" ".join(steps), row["correct_answer"],
+                                                          req.task, row["student_answer"])):
+            out["hint_steps"], source = steps, "library"
+    out.update(known=known, topic=ex["topic"] if ex else None, similarity=round(score, 2), source=source)
+    return out
+
+
+SURE = 0.6
+_NUM = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def method_steps(ex: dict, task: str) -> list[str]:
+    """Шаги образца без чисел из его собственного условия (чужие числа только запутают)."""
+    own = set(_NUM.findall(task))
+    return [h for h in split_hints(ex["ref_hints"]) if all(n in own for n in _NUM.findall(h))]
