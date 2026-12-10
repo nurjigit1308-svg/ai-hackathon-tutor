@@ -16,7 +16,10 @@
 |---|---|
 | Модель | Qwen3.5-0.8B (единственная языковая модель), LoRA-дообучение, GGUF для llama.cpp |
 | Kaggle-ноутбук | <https://www.kaggle.com/code/nurzhigitkurbonov/ai-tutor-lora> (копия — [`kaggle/tutor-lora.ipynb`](kaggle/tutor-lora.ipynb)) |
-| Модель для образа | `model.gguf` из [релизов](../../releases) |
+| Воспроизведение | ноутбук обучает с коммита `6b1c29e` (тот, с которого обучена модель релиза v1.0): 2 эпохи LoRA на `data/train.csv` + `data/synthetic/*.csv`, затем GGUF Q4_K_M |
+| Модель для образа | `model.gguf` из релиза [v1.0](../../releases/tag/v1.0) |
+| Результат (`BENCH_REPORT.md`, Docker, 4 CPU, 8 ГБ, без сети) | JSON 100 %, утечек ответа 0 %, язык записи 100 %, время ответа: среднее 4,03 с, p95 6,47 с |
+| Демо | после `docker run` откройте <http://127.0.0.1:8000/> — чат с репетитором и библиотека из 126 тем на ru/kk |
 | Журнал экспериментов | [`docs/RESULTS.md`](docs/RESULTS.md) |
 | Отчёт бенча | [`BENCH_REPORT.md`](BENCH_REPORT.md) |
 | ИИ-инструменты | [`docs/AI_TOOLS.md`](docs/AI_TOOLS.md) |
