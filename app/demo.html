@@ -3,90 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ИИ-репетитор · офлайн</title>
+<title>Ұстаз · ИИ-репетитор офлайн</title>
 <style>
-  :root { --bg:#f4f6fb; --card:#fff; --ink:#0f1a3c; --muted:#5b6585; --accent:#2340ff; --ok:#0a8f5a; --bad:#c43a3a; --line:#e2e6f2; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--accent); color:#fff; padding:20px 28px; }
-  header h1 { margin:0; font-size:24px; } header p { margin:4px 0 0; opacity:.85; }
-  main { max-width:1100px; margin:24px auto; padding:0 20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  @media (max-width:860px){ main{ grid-template-columns:1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
-  label { display:block; font-weight:600; font-size:14px; margin:12px 0 4px; color:var(--muted); }
-  textarea,input,select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fbfcff; }
-  textarea { min-height:110px; resize:vertical; }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  button { margin-top:16px; width:100%; padding:12px; font:600 16px system-ui; color:#fff; background:var(--accent); border:0; border-radius:10px; cursor:pointer; }
-  button:disabled { opacity:.6; cursor:wait; }
-  .examples { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-  .examples button { width:auto; margin:0; padding:6px 10px; font-size:13px; background:#e8ecff; color:var(--accent); }
-  h2 { margin:0 0 8px; font-size:18px; }
-  .diag { font-size:17px; padding:12px 14px; background:#fff6f0; border-left:4px solid #ff8a3d; border-radius:8px; }
-  .diag.right { background:#effaf4; border-color:var(--ok); }
-  ol { padding-left:22px; } ol li { margin:6px 0; }
-  .check { padding:12px 14px; background:#eef1ff; border-radius:8px; }
-  .meta { margin-top:14px; font-size:13px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }
-  .badge { padding:2px 8px; border-radius:20px; background:#effaf4; color:var(--ok); font-weight:600; }
-  .badge.bad { background:#fdeeee; color:var(--bad); }
-  .empty { color:var(--muted); }
+  :root{
+    --bg:#eef1f8; --panel:#ffffff; --ink:#111a33; --muted:#6a7393; --line:#e4e8f3;
+    --accent:#3b4bff; --accent2:#7a5cff; --soft:#f3f5ff;
+    --ok:#12a26a; --okbg:#e9f8f1; --warn:#ff8a3d; --warnbg:#fff4ec;
+    --me:#3b4bff; --shadow:0 10px 30px rgba(28,40,110,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);
+       background:radial-gradient(1200px 600px at 10% -10%,#dfe4ff 0,transparent 60%),
+                  radial-gradient(900px 500px at 110% 110%,#efe6ff 0,transparent 60%),var(--bg)}
+  .app{height:100vh;display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+  @media (max-width:900px){.app{grid-template-columns:1fr;height:auto}.side{order:2}}
+
+  /* ---------- левая панель: задача ---------- */
+  .side{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;
+        background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(59,75,255,.35)}
+  .brand b{display:block;font-size:17px}.brand span{color:var(--muted);font-size:12.5px}
+  .sect{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px;transition:.15s}
+  .chip:hover{border-color:#c9cff0}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
+  .seg button{border:0;background:transparent;padding:7px 16px;border-radius:9px;font-family:inherit;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  textarea,input{width:100%;font:inherit;color:inherit;border:1px solid var(--line);background:#fafbff;border-radius:14px;padding:12px 14px;outline:none;transition:.15s}
+  textarea:focus,input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(59,75,255,.1)}
+  textarea{min-height:110px;resize:vertical}
+  .secret{position:relative}
+  .secret input{padding-right:44px}
+  .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:17px;opacity:.6}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .primary{border:0;border-radius:14px;padding:13px;font-family:inherit;font-weight:600;font-size:15px;color:#fff;cursor:pointer;
+           background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 18px rgba(59,75,255,.3);transition:.15s}
+  .primary:hover{transform:translateY(-1px)}
+  .ex{display:grid;gap:8px}
+  .exitem{text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;transition:.15s}
+  .exitem:hover{border-color:#c9cff0;background:var(--soft)}
+  .exitem b{font-size:13.5px;display:block}.exitem span{font-size:12px;color:var(--muted)}
+  .foot{margin-top:auto;font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+  .pill{background:var(--soft);padding:4px 10px;border-radius:999px}
+
+  /* ---------- чат ---------- */
+  .chat{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .top{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+  .ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;
+       background:linear-gradient(135deg,#ffe9d6,#ffd2e0)}
+  .top b{display:block}.status{font-size:12.5px;color:var(--ok);display:flex;align-items:center;gap:6px}
+  .status:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .top .spacer{flex:1}
+  .ghost{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
+  .msgs{flex:1;overflow:auto;padding:24px 22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;min-height:300px}
+  .row{display:flex;gap:10px;align-items:flex-end;animation:in .25s ease}
+  .row.me{justify-content:flex-end}
+  .row .ava{width:32px;height:32px;font-size:16px}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .bubble{max-width:min(620px,82%);padding:12px 16px;border-radius:18px;background:var(--soft);border-bottom-left-radius:6px}
+  .me .bubble{background:var(--me);color:#fff;border-radius:18px;border-bottom-right-radius:6px}
+  .task{background:#fff;border:1px solid var(--line)}
+  .task .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .task .txt{font-size:16px}
+  .diag{background:var(--warnbg);border:1px solid #ffe0c9}
+  .diag.ok{background:var(--okbg);border-color:#c9efdc}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:6px;background:#ffe3cf;color:#b8530c}
+  .diag.ok .tag{background:#cdeedf;color:#0b7a4e}
+  .steps{background:#fff;border:1px solid var(--line)}
+  .step{display:flex;gap:10px;padding:6px 0;animation:in .25s ease}
+  .num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:#fff;
+       background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .more{margin-top:8px;border:0;background:var(--soft);color:var(--accent);font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .q{background:#eef0ff;border:1px solid #dfe3ff}
+  .q .tag{background:#dfe3ff;color:var(--accent)}
+  .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;margin:-6px 0 0 42px}
+  .safe{color:var(--ok);font-weight:600}.unsafe{color:#c43a3a;font-weight:600}
+  .typing{display:inline-flex;gap:4px;padding:14px 16px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#9aa3c7;animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+  .compose{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);background:#fcfcff}
+  .compose input{border-radius:999px;padding:13px 18px}
+  .send{flex:none;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:20px;
+        background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 14px rgba(59,75,255,.3)}
+  .send:disabled{opacity:.5;cursor:wait}
+  .empty{margin:auto;text-align:center;color:var(--muted);max-width:420px}
+  .empty .big{font-size:44px}
 </style>
 </head>
 <body>
-<header>
-  <h1>ИИ-репетитор, который не говорит ответ</h1>
-  <p>Qwen3.5-0.8B · работает на обычном CPU без интернета · русский и казахский</p>
-</header>
-<main>
-  <section class="card">
-    <label for="task">Задача</label>
-    <textarea id="task">Найдите f′(0), если f(x) = (2x − 4)^4.</textarea>
-    <div class="row">
-      <div><label for="correct">Верный ответ (ученик его не видит)</label><input id="correct" value="−512"></div>
-      <div><label for="student">Ответ ученика</label><input id="student" value="−256"></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">Ұ</div><div><b>Ұстаз</b><span>ИИ-репетитор · работает без интернета</span></div></div>
+
+    <div>
+      <div class="sect">Предмет</div>
+      <div class="chips" id="subjects"></div>
     </div>
-    <div class="row">
-      <div><label for="subject">Предмет</label>
-        <select id="subject"><option value="math">математика</option><option value="physics">физика</option><option value="chemistry">химия</option><option value="informatics">информатика</option></select></div>
-      <div><label for="language">Язык</label>
-        <select id="language"><option value="ru">русский</option><option value="kk">қазақша</option></select></div>
+    <div>
+      <div class="sect">Язык урока</div>
+      <div class="seg" id="langs"><button data-l="ru" class="on">Русский</button><button data-l="kk">Қазақша</button></div>
     </div>
-    <button id="go">Помочь ученику</button>
-    <div class="examples" id="examples"></div>
+    <div>
+      <div class="sect">Задача</div>
+      <textarea id="task" placeholder="Условие задачи"></textarea>
+    </div>
+    <div>
+      <div class="sect">Верный ответ</div>
+      <div class="secret"><input id="correct" type="password" placeholder="Например: −512"><button class="eye" id="eye" title="Показать">👁</button></div>
+      <div class="hint">Видит только учитель. Репетитор никогда не назовёт его ученику.</div>
+    </div>
+    <button class="primary" id="start">Начать урок</button>
+
+    <div>
+      <div class="sect">Готовые примеры</div>
+      <div class="ex" id="examples"></div>
+    </div>
+    <div class="foot"><span class="pill">Qwen3.5-0.8B + LoRA</span><span class="pill">4 CPU · офлайн</span><span class="pill">ru / kk</span></div>
+  </aside>
+
+  <section class="chat">
+    <div class="top">
+      <div class="ava">🧑‍🏫</div>
+      <div><b>Ұстаз</b><div class="status" id="status">в сети · офлайн-модель</div></div>
+      <div class="spacer"></div>
+      <button class="ghost" id="reset">Новый урок</button>
+    </div>
+    <div class="msgs" id="msgs">
+      <div class="empty" id="empty"><div class="big">💬</div>
+        <p><b>Выберите пример слева или введите свою задачу</b><br>и нажмите «Начать урок». Затем напишите ответ ученика — репетитор разберёт ошибку и подскажет путь, но сам ответ не скажет.</p></div>
+    </div>
+    <div class="compose">
+      <input id="answer" placeholder="Ответ ученика…" autocomplete="off" disabled>
+      <button class="send" id="send" disabled title="Отправить">➤</button>
+    </div>
   </section>
-  <section class="card" id="out"><p class="empty">Здесь появится разбор ошибки.</p></section>
-</main>
+</div>
+
 <script>
+const SUBJ = [["math","Математика"],["physics","Физика"],["chemistry","Химия"],["informatics","Информатика"]];
 const EX = [
-  {t:"Найдите f′(0), если f(x) = (2x − 4)^4.", c:"−512", s:"−256", sub:"math", l:"ru", n:"Производная"},
-  {t:"Тележка массой 8 кг, движущаяся со скоростью 4 м/с, сталкивается с неподвижной тележкой массой 7 кг и сцепляется с ней. Найдите скорость тележек после удара. Ответ округлите до сотых, в м/с.", c:"2,13", s:"2,92", sub:"physics", l:"ru", n:"Неупругий удар"},
-  {t:"Теңсіздікті шешіңіз: log₀,₅(x + 4) > −5. Жауабын аралық түрінде жазыңыз.", c:"(−4; 28)", s:"(28; +∞)", sub:"math", l:"kk", n:"Логарифм (kk)"},
-  {t:"192.168.0.0/27 желісінде неше түйінді адрестеуге болады?", c:"30", s:"32", sub:"informatics", l:"kk", n:"Маска подсети (kk)"},
-  {t:"Вычислите молярную массу Cu(NO₃)₂. Ответ дайте в г/моль.", c:"188", s:"188", sub:"chemistry", l:"ru", n:"Верный ответ"},
+  {n:"Производная", d:"математика · ru", t:"Найдите f′(0), если f(x) = (2x − 4)^4.", c:"−512", s:"−256", sub:"math", l:"ru"},
+  {n:"Неупругий удар", d:"физика · ru", t:"Тележка массой 8 кг, движущаяся со скоростью 4 м/с, сталкивается с неподвижной тележкой массой 7 кг и сцепляется с ней. Найдите скорость тележек после удара. Ответ округлите до сотых, в м/с.", c:"2,13", s:"2,92", sub:"physics", l:"ru"},
+  {n:"Логарифмдік теңсіздік", d:"математика · kk", t:"Теңсіздікті шешіңіз: log₀,₅(x + 4) > −5. Жауабын аралық түрінде жазыңыз.", c:"(−4; 28)", s:"(28; +∞)", sub:"math", l:"kk"},
+  {n:"Ішкі желі маскасы", d:"информатика · kk", t:"192.168.0.0/27 желісінде неше түйінді адрестеуге болады?", c:"30", s:"32", sub:"informatics", l:"kk"},
+  {n:"Молярная масса (верно)", d:"химия · ru", t:"Вычислите молярную массу Cu(NO₃)₂. Ответ дайте в г/моль.", c:"188", s:"188", sub:"chemistry", l:"ru"},
 ];
-const $ = id => document.getElementById(id);
-EX.forEach(e => { const b = document.createElement("button"); b.textContent = e.n; b.onclick = () => {
-  $("task").value=e.t; $("correct").value=e.c; $("student").value=e.s; $("subject").value=e.sub; $("language").value=e.l; };
-  $("examples").appendChild(b); });
-const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const norm = s => String(s).replace(/−/g,"-").replace(/,/g,".").replace(/\s/g,"");
-$("go").onclick = async () => {
-  const body = {subject:$("subject").value, language:$("language").value, task:$("task").value,
-                correct_answer:$("correct").value, student_answer:$("student").value};
-  $("go").disabled = true; $("out").innerHTML = '<p class="empty">Репетитор думает…</p>';
-  const t0 = performance.now();
-  try {
-    const r = await fetch("/tutor", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-    const a = await r.json(); const sec = ((performance.now()-t0)/1000).toFixed(1);
-    const right = norm(body.student_answer) === norm(body.correct_answer);
-    const leak = !right && norm(JSON.stringify(a)).includes(norm(body.correct_answer));
-    $("out").innerHTML = `<h2>Диагноз</h2><div class="diag ${right?"right":""}">${esc(a.diagnosis)}</div>
-      <h2 style="margin-top:16px">Шаги к решению</h2><ol>${(a.hint_steps||[]).map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
-      <h2>Проверь себя</h2><div class="check">${esc(a.check_question)}</div>
-      <div class="meta"><span>⏱ ${sec} с</span><span class="badge ${leak?"bad":""}">${leak?"⚠ ответ назван":"✓ верный ответ не назван"}</span><span>CPU · офлайн</span></div>`;
-  } catch (e) { $("out").innerHTML = `<p class="empty">Ошибка: ${esc(e)}</p>`; }
-  $("go").disabled = false;
+const T = {
+  ru:{task:"Задача", hello:"Привет! Давай разберём эту задачу. Напиши свой ответ — я посмотрю, где может быть ошибка.",
+      err:"Разбор ошибки", ok:"Верно!", steps:"Шаги к решению", more:"Следующая подсказка", q:"Проверь себя",
+      again:"Попробуй ещё раз — напиши новый ответ.", ph:"Ответ ученика…", safe:"✓ ответ не назван", unsafe:"⚠ ответ назван"},
+  kk:{task:"Есеп", hello:"Сәлем! Осы есепті бірге талдайық. Жауабыңды жаз — қай жерде қате кеткенін қараймын.",
+      err:"Қатені талдау", ok:"Дұрыс!", steps:"Шешу қадамдары", more:"Келесі кеңес", q:"Өзіңді тексер",
+      again:"Тағы көріп көр — жаңа жауабыңды жаз.", ph:"Оқушының жауабы…", safe:"✓ жауап айтылмады", unsafe:"⚠ жауап айтылды"},
 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s).replace(/−/g,"-").replace(/,/g,".").replace(/\s/g,"").toLowerCase();
+let subject = "math", lang = "ru", lesson = null;
+
+SUBJ.forEach(([k,v]) => { const b = document.createElement("button"); b.className = "chip" + (k===subject?" on":"");
+  b.textContent = v; b.dataset.k = k; b.onclick = () => setSubject(k); $("subjects").appendChild(b); });
+function setSubject(k){ subject = k; [...$("subjects").children].forEach(b => b.classList.toggle("on", b.dataset.k===k)); }
+function setLang(l){ lang = l; [...$("langs").children].forEach(b => b.classList.toggle("on", b.dataset.l===l)); }
+[...$("langs").children].forEach(b => b.onclick = () => setLang(b.dataset.l));
+$("eye").onclick = () => { const i = $("correct"); i.type = i.type==="password" ? "text" : "password"; };
+
+EX.forEach(e => { const b = document.createElement("button"); b.className = "exitem";
+  b.innerHTML = `<b>${esc(e.n)}</b><span>${esc(e.d)}</span>`;
+  b.onclick = () => { $("task").value = e.t; $("correct").value = e.c; setSubject(e.sub); setLang(e.l); start(); $("answer").value = e.s; $("answer").focus(); };
+  $("examples").appendChild(b); });
+
+function scroll(){ const m = $("msgs"); m.scrollTop = m.scrollHeight; }
+function add(html, me=false, cls=""){ $("empty")?.remove();
+  const r = document.createElement("div"); r.className = "row" + (me?" me":"");
+  r.innerHTML = (me?"":'<div class="ava">🧑‍🏫</div>') + `<div class="bubble ${cls}">${html}</div>`;
+  $("msgs").appendChild(r); scroll(); return r; }
+function meta(sec, leak){ const d = document.createElement("div"); d.className = "meta";
+  d.innerHTML = `<span>⏱ ${sec} с</span><span class="${leak?"unsafe":"safe"}">${leak?T[lang].unsafe:T[lang].safe}</span>`;
+  $("msgs").appendChild(d); scroll(); }
+
+function start(){
+  const task = $("task").value.trim(), correct = $("correct").value.trim();
+  if(!task || !correct){ $("task").focus(); return; }
+  lesson = {task, correct, subject, lang};
+  $("msgs").innerHTML = "";
+  add(`<div class="lbl">${T[lang].task}</div><div class="txt">${esc(task)}</div>`, false, "task");
+  add(esc(T[lang].hello));
+  $("answer").disabled = $("send").disabled = false; $("answer").placeholder = T[lang].ph; $("answer").value = ""; $("answer").focus();
+}
+$("start").onclick = start;
+$("reset").onclick = () => { lesson = null; $("msgs").innerHTML = '<div class="empty" id="empty"><div class="big">💬</div><p><b>Новый урок</b><br>Выберите пример или введите задачу слева.</p></div>';
+  $("answer").disabled = $("send").disabled = true; };
+
+async function send(){
+  const ans = $("answer").value.trim(); if(!ans || !lesson) return;
+  const L = T[lesson.lang];
+  add(esc(ans), true); $("answer").value = ""; $("answer").disabled = $("send").disabled = true;
+  const typing = add('<span class="typing"><i></i><i></i><i></i></span>'); typing.querySelector(".bubble").style.padding = "0";
+  const t0 = performance.now();
+  try{
+    const r = await fetch("/tutor", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({subject:lesson.subject, language:lesson.lang, task:lesson.task, correct_answer:lesson.correct, student_answer:ans})});
+    const a = await r.json(); const sec = ((performance.now()-t0)/1000).toFixed(1);
+    typing.remove();
+    const right = norm(ans) === norm(lesson.correct);
+    const leak = !right && norm(JSON.stringify(a)).includes(norm(lesson.correct));
+    add(`<span class="tag">${right?L.ok:L.err}</span><div>${esc(a.diagnosis)}</div>`, false, "diag" + (right?" ok":""));
+    const hints = a.hint_steps || [];
+    if(hints.length){
+      const row = add(`<span class="tag" style="background:#e8ebff;color:var(--accent)">${L.steps}</span><div class="list"></div>`, false, "steps");
+      const list = row.querySelector(".list"); let shown = 0;
+      const btn = document.createElement("button"); btn.className = "more"; btn.textContent = L.more;
+      const showNext = () => { const s = document.createElement("div"); s.className = "step";
+        s.innerHTML = `<span class="num">${shown+1}</span><span>${esc(hints[shown])}</span>`; list.appendChild(s); shown++;
+        if(shown >= hints.length){ btn.remove(); finish(); } scroll(); };
+      const finish = () => { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q");
+        if(!right) add(esc(L.again)); meta(sec, leak); };
+      btn.onclick = showNext; row.querySelector(".bubble").appendChild(btn); showNext();
+      $("answer").disabled = $("send").disabled = false; $("answer").focus();
+    } else { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q"); meta(sec, leak);
+      $("answer").disabled = $("send").disabled = false; }
+  }catch(e){ typing.remove(); add("Ошибка соединения: " + esc(e)); $("answer").disabled = $("send").disabled = false; }
+}
+$("send").onclick = send;
+$("answer").addEventListener("keydown", e => { if(e.key === "Enter") send(); });
 </script>
 </body>
 </html>
