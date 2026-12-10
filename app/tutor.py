@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.guard import language_ok, scrub, strict_leak
+from app.guard import language_ok, scrub, strict_leak, text_ok
 from app.leak import is_same_answer
 from app.prompt_format import RESPONSE_SCHEMA, build_messages
 
@@ -217,6 +217,8 @@ class Tutor:
             out.append("leak")
         if not language_ok(ans.text(), row.get("language", "ru")):
             out.append("lang")
+        elif not text_ok(ans.text(), row["task"], row.get("language", "ru")):
+            out.append("text")   # слова-призраки или английские вставки
         return out
 
     def _finalize(self, ans: TutorAnswer | None, row: dict) -> TutorAnswer:

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from fractions import Fraction
+from pathlib import Path
 
 from app.leak import _as_number, _numbers_in, is_same_answer, leaks_answer, normalize
 
@@ -33,6 +34,53 @@ def foreign_script(text: str) -> bool:
 
 def language_ok(text: str, language: str) -> bool:
     return looks_kazakh(text) == (language == "kk") and not foreign_script(text)
+
+
+# ---------------------------------------------------------------- качество текста
+# На незнакомых темах маленькая модель пишет по-казахски «словами-призраками»
+# (ашуытып, жылуқ, iterан) и вставляет английские слова (mass-ты, needed, area).
+# Такой ответ лучше перегенерировать или заменить грамотным безопасным.
+
+KK_WORD = re.compile(r"[a-zа-яёәғқңөұүһі]+", re.I)
+_LATIN_WORD = re.compile(r"(?<![\w\\])[a-z]{3,}(?![\w(])", re.I)
+_MIXED = re.compile(r"\b(?=\w*[a-z])(?=\w*[а-яёәғқңөұүһі])[a-zа-яёәғқңөұүһі]+\b", re.I)
+_VOCAB_PATH = Path(__file__).with_name("kk_vocab.txt")
+_kk_vocab: set[str] | None = None
+KK_UNKNOWN_MAX = 0.10   # доля незнакомых словоформ (по замеру: знакомые темы — медиана 0 %, новые — 12 %)
+
+
+def _vocab() -> set[str]:
+    global _kk_vocab
+    if _kk_vocab is None:
+        _kk_vocab = set(_VOCAB_PATH.read_text(encoding="utf-8").split()) if _VOCAB_PATH.exists() else set()
+    return _kk_vocab
+
+
+def stray_latin(text: str, task: str) -> bool:
+    """Английское слово или слово «латиница+кириллица», которых нет в условии (pH, sin, print — есть)."""
+    task_words = {w.lower() for w in KK_WORD.findall(task)}
+    if any(w.lower() not in task_words for w in _MIXED.findall(text)):
+        return True
+    allowed = task_words | {"sin", "cos", "tg", "ctg", "lim", "log", "ln", "max", "min", "mod", "div",
+                            "and", "or", "not", "xor", "true", "false", "python", "print", "range",
+                            "len", "if", "else", "for", "while", "def", "return", "int", "str", "list"}
+    return any(w.lower() not in allowed for w in _LATIN_WORD.findall(text))
+
+
+def kk_unknown_share(text: str, task: str) -> float:
+    vocab = _vocab()
+    if not vocab:
+        return 0.0
+    task_words = {w.lower() for w in KK_WORD.findall(task)}
+    words = [w.lower() for w in KK_WORD.findall(text) if len(w) >= 3 and not w.isascii()]
+    unknown = [w for w in words if w not in vocab and w not in task_words]
+    return len(unknown) / max(1, len(words))
+
+
+def text_ok(text: str, task: str, language: str) -> bool:
+    if stray_latin(text, task):
+        return False
+    return language != "kk" or kk_unknown_share(text, task) <= KK_UNKNOWN_MAX
 
 
 def _close(a: Fraction, b: Fraction, rel: Fraction) -> bool:
@@ -74,4 +122,4 @@ def scrub(text: str, correct: str, task: str, student: str = "") -> str:
     return " ".join(kept).strip()
 
 
-__all__ = ["looks_kazakh", "language_ok", "strict_leak", "scrub", "is_same_answer", "normalize"]
+__all__ = ["looks_kazakh", "language_ok", "text_ok", "strict_leak", "scrub", "is_same_answer", "normalize"]

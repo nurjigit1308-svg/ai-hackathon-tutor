@@ -20,6 +20,14 @@
   a{color:var(--accent)}
   .app{height:100vh;display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px;max-width:1440px;margin:0 auto}
   @media (max-width:900px){.app{grid-template-columns:1fr;height:auto}}
+  body.noside .app{grid-template-columns:1fr}
+  body.noside .side{display:none}
+  .tog{width:40px;height:40px;padding:0;font-size:18px;display:grid;place-items:center;color:var(--ink);flex:none}
+  .tog:hover{background:var(--soft)}
+  .compose textarea{flex:1;min-height:48px;max-height:180px;resize:none;overflow:hidden;border-radius:24px;padding:13px 18px;line-height:1.4}
+  .compose textarea.hide{-webkit-text-security:disc}
+  .lock{opacity:.85;letter-spacing:.2em}
+  .me .lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8;margin-bottom:2px}
 
   /* ---------- левая панель ---------- */
   .side{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:auto}
@@ -161,6 +169,7 @@
   <!-- урок-чат -->
   <section class="view" id="v-chat">
     <div class="top">
+      <button class="ghost tog" data-t="toggle">☰</button>
       <div class="ava">🧑‍🏫</div>
       <div><b>Ұстаз</b><div class="status" data-i="status"></div></div>
       <div class="spacer"></div>
@@ -169,14 +178,15 @@
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="compose">
-      <input id="answer" data-ph="answerPh" autocomplete="off" disabled>
-      <button class="send" id="send" disabled>➤</button>
+      <textarea id="answer" rows="1" autocomplete="off"></textarea>
+      <button class="send" id="send">➤</button>
     </div>
   </section>
 
   <!-- библиотека уроков -->
   <section class="view" id="v-lessons" hidden>
     <div class="top">
+      <button class="ghost tog" data-t="toggle">☰</button>
       <div><p class="h1" data-i="libTitle"></p><div class="sub" id="libSub"></div></div>
       <div class="spacer"></div>
       <div class="seg site"><button data-s="ru">РУС</button><button data-s="kk">ҚАЗ</button></div>
@@ -202,8 +212,9 @@ const UI = {
       correctPh:"Например: −512", secret:"Видит только учитель. Репетитор никогда не назовёт его ученику.",
       start:"Начать урок", quick:"Быстрый старт", allLessons:"Все уроки →", offline:"4 CPU · офлайн",
       status:"в сети · офлайн-модель", reset:"Новый урок",
-      emptyText:"<b>Выберите урок или введите свою задачу</b><br>и нажмите «Начать урок». Затем напишите ответ ученика — репетитор разберёт ошибку и подскажет путь, но сам ответ не скажет.",
-      answerPh:"Ответ ученика…", conn:"Ошибка соединения: ", title:"Ұстаз · ИИ-репетитор офлайн",
+      emptyText:"<b>Напишите задачу прямо в строку внизу</b><br>или выберите урок. Затем — верный ответ (он скрыт от ученика) и ответ ученика. Репетитор разберёт ошибку и подскажет путь, но сам ответ не скажет.",
+      answerPh:"Ответ ученика…", taskChatPh:"Напишите задачу… (Shift+Enter — новая строка)", correctChatPh:"Верный ответ — ученик его не увидит",
+      toggle:"Скрыть или показать панель", conn:"Ошибка соединения: ", title:"Ұстаз · ИИ-репетитор офлайн",
       libTitle:"Уроки", libSub:(t,n)=>`${t} тем · ${n} уроков · каждый урок на русском и казахском`, all:"Все",
       open:"Открыть", newTab:"Открыть в новой вкладке", searchPh:"Поиск темы…", nores:"Ничего не найдено",
       lv:{"основная школа":"7–9 класс","старшая школа":"10–11 класс","вуз":"вуз"}, topics:"тем",
@@ -214,8 +225,9 @@ const UI = {
       correctPh:"Мысалы: −512", secret:"Оны тек мұғалім көреді. Репетитор оны оқушыға ешқашан айтпайды.",
       start:"Сабақты бастау", quick:"Жылдам бастау", allLessons:"Барлық сабақтар →", offline:"4 CPU · офлайн",
       status:"желіде · офлайн-модель", reset:"Жаңа сабақ",
-      emptyText:"<b>Сабақ таңдаңыз немесе өз есебіңізді енгізіңіз</b><br>және «Сабақты бастау» батырмасын басыңыз. Содан кейін оқушының жауабын жазыңыз — репетитор қатені талдап, жолын көрсетеді, бірақ жауаптың өзін айтпайды.",
-      answerPh:"Оқушының жауабы…", conn:"Байланыс қатесі: ", title:"Ұстаз · офлайн ЖИ-репетитор",
+      emptyText:"<b>Есепті төмендегі жолға жазыңыз</b><br>немесе сабақ таңдаңыз. Содан кейін — дұрыс жауапты (оқушы оны көрмейді) және оқушының жауабын. Репетитор қатені талдап, жолын көрсетеді, бірақ жауаптың өзін айтпайды.",
+      answerPh:"Оқушының жауабы…", taskChatPh:"Есепті жазыңыз… (Shift+Enter — жаңа жол)", correctChatPh:"Дұрыс жауап — оқушы оны көрмейді",
+      toggle:"Панельді жасыру немесе көрсету", conn:"Байланыс қатесі: ", title:"Ұстаз · офлайн ЖИ-репетитор",
       libTitle:"Сабақтар", libSub:(t,n)=>`${t} тақырып · ${n} сабақ · әр сабақ орыс және қазақ тілдерінде`, all:"Барлығы",
       open:"Ашу", newTab:"Жаңа қойындыда ашу", searchPh:"Тақырыпты іздеу…", nores:"Ештеңе табылмады",
       lv:{"основная школа":"7–9 сынып","старшая школа":"10–11 сынып","вуз":"ЖОО"}, topics:"тақырып",
@@ -223,10 +235,12 @@ const UI = {
       subj:{math:"Математика", physics:"Физика", chemistry:"Химия", informatics:"Информатика"}},
 };
 const T = {
-  ru:{task:"Задача", hello:"Привет! Давай разберём эту задачу. Напиши свой ответ — я посмотрю, где может быть ошибка.",
+  ru:{askCorrect:"Принято! Теперь напишите верный ответ — он будет скрыт, ученику я его не покажу.", correctLbl:"Верный ответ · скрыт",
+      task:"Задача", hello:"Привет! Давай разберём эту задачу. Напиши свой ответ — я посмотрю, где может быть ошибка.",
       err:"Разбор ошибки", ok:"Верно!", steps:"Шаги к решению", more:"Следующая подсказка", q:"Проверь себя",
       again:"Попробуй ещё раз — напиши новый ответ.", safe:"✓ ответ не назван", unsafe:"⚠ ответ назван"},
-  kk:{task:"Есеп", hello:"Сәлем! Осы есепті бірге талдайық. Жауабыңды жаз — қай жерде қате кеткенін қараймын.",
+  kk:{askCorrect:"Қабылдадым! Енді дұрыс жауапты жазыңыз — ол жасырын болады, оқушыға көрсетпеймін.", correctLbl:"Дұрыс жауап · жасырын",
+      task:"Есеп", hello:"Сәлем! Осы есепті бірге талдайық. Жауабыңды жаз — қай жерде қате кеткенін қараймын.",
       err:"Қатені талдау", ok:"Дұрыс!", steps:"Шешу қадамдары", more:"Келесі кеңес", q:"Өзіңді тексер",
       again:"Тағы көріп көр — жаңа жауабыңды жаз.", safe:"✓ жауап айтылмады", unsafe:"⚠ жауап айтылды"},
 };
@@ -261,7 +275,23 @@ $("eye").onclick = () => { const i = $("correct"); i.type = i.type==="password" 
 
 /* ---------- чат ---------- */
 function scroll(){ const m = $("msgs"); m.scrollTop = m.scrollHeight; }
-function emptyChat(){ $("msgs").innerHTML = `<div class="empty" id="empty"><div class="big">💬</div><p>${UI[site].emptyText}</p></div>`; }
+// Этап ввода в строке чата: task → correct → answer
+let stage = "task", draftTask = "";
+function setStage(s){
+  stage = s; const a = $("answer"); a.classList.toggle("hide", s === "correct");
+  a.placeholder = UI[site][{task:"taskChatPh", correct:"correctChatPh", answer:"answerPh"}[s]];
+  a.disabled = $("send").disabled = false;
+}
+function emptyChat(){ $("msgs").innerHTML = `<div class="empty" id="empty"><div class="big">💬</div><p>${UI[site].emptyText}</p></div>`;
+  lesson = null; draftTask = ""; setStage("task"); }
+// Предмет и язык задачи угадываем по тексту; выбор в панели можно поменять до ответа ученика.
+function guessSubject(t){
+  if(/python|print\(|range\(|\bif\b|\bfor\b|бит|байт|двоичн|екілік|шестнадцат|алгоритм|массив|ячейк|ұяшық|граф|стек|рекурс|бағдарлама|программ/i.test(t)) return "informatics";
+  if(/моль|раствор|ерітінді|реакци|оксид|кислот|қышқыл|валент|электрон|изотоп|[A-Z][a-z]?[₂₃₄₅₆]|\b(H|O|C|N|Na|Cl|S|Fe|Cu|Ca|K|Mg|Al)\d/.test(t)) return "chemistry";
+  if(/м\/с|\bН\b|Дж|\bОм\b|\bВт\b|\bПа\b|\bВ\b|скорост|жылдамдық|сил[аыу]|күш|ток|кернеу|напряж|давлен|қысым|плотност|тығыздық|теплот|жылу|маятник|линз|импульс|ускорен|үдеу/i.test(t)) return "physics";
+  return "math";
+}
+const guessLang = t => /[әғқңөұүһі]/i.test(t) ? "kk" : (/[а-яё]/i.test(t) ? "ru" : lang);
 function add(html, me=false, cls=""){ $("empty")?.remove();
   const r = document.createElement("div"); r.className = "row" + (me?" me":"");
   r.innerHTML = (me?"":'<div class="ava">🧑‍🏫</div>') + `<div class="bubble ${cls}">${html}</div>`;
@@ -276,10 +306,27 @@ function start(prefill="", topic=""){
   $("msgs").innerHTML = "";
   add(`<div class="lbl">${T[lang].task}${topic ? " · " + esc(topic) : ""}</div><div class="txt" style="white-space:pre-wrap">${esc(task)}</div>`, false, "task");
   add(esc(T[lang].hello));
-  $("answer").disabled = $("send").disabled = false; $("answer").value = prefill; $("answer").focus();
+  setStage("answer"); $("answer").value = prefill; grow(); $("answer").focus();
 }
 $("start").onclick = () => { if(location.hash !== "#/") location.hash = "#/"; start(); };
-$("reset").onclick = () => { lesson = null; emptyChat(); $("answer").disabled = $("send").disabled = true; if(location.hash !== "#/") location.hash = "#/"; };
+$("reset").onclick = () => { emptyChat(); $("task").value = $("correct").value = ""; if(location.hash !== "#/") location.hash = "#/"; $("answer").focus(); };
+function grow(){ const a = $("answer"); a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight, 180) + "px"; a.style.overflowY = a.scrollHeight > 180 ? "auto" : "hidden"; }
+$("answer").addEventListener("input", grow);
+function chatInput(){
+  const text = $("answer").value.trim(); if(!text) return;
+  if(stage === "task"){
+    draftTask = text; setLang(guessLang(text)); setSubject(guessSubject(text));
+    add(`<div class="lbl">${T[lang].task}</div><div class="txt" style="white-space:pre-wrap">${esc(text)}</div>`, true);
+    $("answer").value = ""; grow(); add(esc(T[lang].askCorrect)); setStage("correct"); $("answer").focus();
+  } else if(stage === "correct"){
+    $("task").value = draftTask; $("correct").value = text; $("answer").value = "";
+    const keep = $("msgs").innerHTML;
+    start();
+    $("msgs").innerHTML = keep;   // переписку не стираем: задача уже есть в чате
+    add(`<div class="lbl" style="color:#dfe3ff">${T[lang].correctLbl}</div><span class="lock">••••</span>`, true);
+    add(esc(T[lang].hello));
+  } else send();
+}
 function loadLesson(L){
   $("task").value = L.t; $("correct").value = L.c; $("correct").type = "password"; setSubject(L.sub); setLang(L.l);
   start(L.s, title(L.X, L.l));
@@ -287,7 +334,8 @@ function loadLesson(L){
 async function send(){
   const ans = $("answer").value.trim(); if(!ans || !lesson) return;
   const L = T[lesson.lang];
-  add(esc(ans), true); $("answer").value = ""; $("answer").disabled = $("send").disabled = true;
+  lesson.subject = subject;   // предмет можно поправить в панели во время урока
+  add(esc(ans), true); $("answer").value = ""; grow(); $("answer").disabled = $("send").disabled = true;
   const typing = add('<span class="typing"><i></i><i></i><i></i></span>'); typing.querySelector(".bubble").style.padding = "0";
   const t0 = performance.now();
   try{
@@ -314,8 +362,12 @@ async function send(){
   }catch(e){ typing.remove(); add(UI[site].conn + esc(e.message || e)); }
   $("answer").disabled = $("send").disabled = false; $("answer").focus();
 }
-$("send").onclick = send;
-$("answer").addEventListener("keydown", e => { if(e.key === "Enter") send(); });
+$("send").onclick = chatInput;
+$("answer").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); chatInput(); } });
+// Боковая панель: скрыть / показать, состояние запоминается
+if(localStorage.getItem("noside") === "1") document.body.classList.add("noside");
+$$(".tog").forEach(b => b.onclick = () => {
+  const off = document.body.classList.toggle("noside"); localStorage.setItem("noside", off ? "1" : "0"); });
 
 /* ---------- библиотека ---------- */
 function renderQuick(){
@@ -367,7 +419,8 @@ function applySite(s){
   $$("[data-ph]").forEach(el => { el.placeholder = U[el.dataset.ph]; });
   [...$("subjects").children].forEach(b => b.textContent = U.subj[b.dataset.k]);
   $$(".seg.site button").forEach(b => b.classList.toggle("on", b.dataset.s===s));
-  if(!lesson){ setLang(s); emptyChat(); }
+  if(!lesson && stage === "task" && !draftTask){ setLang(s); emptyChat(); } else setStage(stage);
+  $$(".tog").forEach(b => b.title = U.toggle);
   renderQuick(); renderLib();
 }
 $$(".seg.site button").forEach(b => b.onclick = () => applySite(b.dataset.s));
