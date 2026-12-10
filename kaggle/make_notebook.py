@@ -22,7 +22,9 @@ cells = [
 Готовый файл для образа — `/kaggle/working/model.gguf` (в Output)."""),
     ("code", f"""REPO_URL = "{REPO}"
 QUANT = "Q4_K_M"   # какой GGUF положить в model.gguf: Q8_0 / Q4_K_M / Q4_0
-EPOCHS = 2
+EPOCHS = 1        # v1: 2 эпохи (loss 0,08 — заучивание); v2: 1 эпоха, лучше перенос на новые темы
+# темы синтетики, которые модель не видит: на них меряем перенос на новые темы (tools/review.py)
+HOLDOUT = ["операции со стеком", "рекуррентная функция", "алгоритм Евклида"]
 !nvidia-smi --query-gpu=name,memory.total --format=csv"""),
     ("code", """%cd /kaggle/working
 !rm -rf repo && git clone --depth 1 $REPO_URL repo
@@ -35,7 +37,8 @@ print(transformers.__version__, peft.__version__, torch.__version__)"""),
 # subprocess с check=True: при ошибке ноутбук останавливается сразу, а не идёт дальше
 env = dict(os.environ, CUDA_VISIBLE_DEVICES="0", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
 subprocess.run(["python", "kaggle/train.py", "--data", "data/train.csv", "data/synthetic/*.csv",
-                "--out", "/kaggle/working/merged", "--epochs", str(EPOCHS)], check=True, env=env)"""),
+                "--out", "/kaggle/working/merged", "--epochs", str(EPOCHS),
+                "--holdout-topics", *HOLDOUT], check=True, env=env)"""),
     ("code", """subprocess.run(["bash", "kaggle/build_gguf.sh", "/kaggle/working/merged", "/kaggle/working"], check=True)"""),
     ("code", """import shutil, hashlib, os
 src = f"/kaggle/working/model-{QUANT}.gguf"

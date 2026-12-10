@@ -135,6 +135,8 @@ def main():
     ap.add_argument("--rank", type=int, default=32)
     ap.add_argument("--max-len", type=int, default=768)
     ap.add_argument("--seed", type=int, default=42)
+    # темы, которые не показываем модели: на них честно меряем перенос на новые темы
+    ap.add_argument("--holdout-topics", nargs="*", default=[])
     args = ap.parse_args()
 
     random.seed(args.seed)
@@ -147,6 +149,10 @@ def main():
 
     print("Данные:")
     rows = load_rows(args.data)
+    if args.holdout_topics:
+        before = len(rows)
+        rows = [r for r in rows if r.get("topic") not in set(args.holdout_topics)]
+        print(f"holdout: убрано {before - len(rows)} записей по темам {args.holdout_topics}")
     random.shuffle(rows)
     eval_rows = load_rows([args.eval]) if args.eval else []
 
