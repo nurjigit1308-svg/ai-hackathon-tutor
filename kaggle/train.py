@@ -128,8 +128,10 @@ def main():
     ap.add_argument("--out", default="/kaggle/working/merged")
     ap.add_argument("--epochs", type=float, default=2.0)
     ap.add_argument("--lr", type=float, default=2e-4)
-    ap.add_argument("--batch", type=int, default=8)
-    ap.add_argument("--accum", type=int, default=2)
+    # словарь Qwen3.5 ~248k токенов: logits пачки 8×500 в fp32 занимают ~4 ГБ,
+    # поэтому пачка маленькая, а эффективный размер (batch×accum = 16) — за счёт накопления
+    ap.add_argument("--batch", type=int, default=2)
+    ap.add_argument("--accum", type=int, default=8)
     ap.add_argument("--rank", type=int, default=32)
     ap.add_argument("--max-len", type=int, default=768)
     ap.add_argument("--seed", type=int, default=42)

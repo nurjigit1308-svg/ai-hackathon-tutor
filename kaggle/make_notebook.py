@@ -31,9 +31,12 @@ EPOCHS = 2
     ("code", """!pip install -q -U "transformers>=4.57" "peft>=0.17" accelerate huggingface_hub
 import transformers, peft, torch
 print(transformers.__version__, peft.__version__, torch.__version__)"""),
-    ("code", """!CUDA_VISIBLE_DEVICES=0 python kaggle/train.py --data data/train.csv "data/synthetic/*.csv" \\
-    --out /kaggle/working/merged --epochs $EPOCHS"""),
-    ("code", """!bash kaggle/build_gguf.sh /kaggle/working/merged /kaggle/working"""),
+    ("code", """import os, subprocess
+# subprocess с check=True: при ошибке ноутбук останавливается сразу, а не идёт дальше
+env = dict(os.environ, CUDA_VISIBLE_DEVICES="0", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+subprocess.run(["python", "kaggle/train.py", "--data", "data/train.csv", "data/synthetic/*.csv",
+                "--out", "/kaggle/working/merged", "--epochs", str(EPOCHS)], check=True, env=env)"""),
+    ("code", """subprocess.run(["bash", "kaggle/build_gguf.sh", "/kaggle/working/merged", "/kaggle/working"], check=True)"""),
     ("code", """import shutil, hashlib, os
 src = f"/kaggle/working/model-{QUANT}.gguf"
 shutil.copy(src, "/kaggle/working/model.gguf")
