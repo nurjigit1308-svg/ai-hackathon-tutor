@@ -58,6 +58,7 @@
   .top b{display:block}.status{font-size:12.5px;color:var(--ok);display:flex;align-items:center;gap:6px}
   .status:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
   .top .spacer{flex:1}
+  .seg.site button{padding:6px 12px;font-size:12.5px;letter-spacing:.04em}
   .ghost{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
   .msgs{flex:1;overflow:auto;padding:24px 22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;min-height:300px}
   .row{display:flex;gap:10px;align-items:flex-end;animation:in .25s ease}
@@ -98,60 +99,82 @@
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="logo">Ұ</div><div><b>Ұстаз</b><span>ИИ-репетитор · работает без интернета</span></div></div>
+    <div class="brand"><div class="logo">Ұ</div><div><b>Ұстаз</b><span data-i="brand">ИИ-репетитор · работает без интернета</span></div></div>
 
     <div>
-      <div class="sect">Предмет</div>
+      <div class="sect" data-i="subject">Предмет</div>
       <div class="chips" id="subjects"></div>
     </div>
     <div>
-      <div class="sect">Язык урока</div>
+      <div class="sect" data-i="lessonLang">Язык урока</div>
       <div class="seg" id="langs"><button data-l="ru" class="on">Русский</button><button data-l="kk">Қазақша</button></div>
     </div>
     <div>
-      <div class="sect">Задача</div>
-      <textarea id="task" placeholder="Условие задачи"></textarea>
+      <div class="sect" data-i="task">Задача</div>
+      <textarea id="task" data-ph="taskPh" placeholder="Условие задачи"></textarea>
     </div>
     <div>
-      <div class="sect">Верный ответ</div>
-      <div class="secret"><input id="correct" type="password" placeholder="Например: −512"><button class="eye" id="eye" title="Показать">👁</button></div>
-      <div class="hint">Видит только учитель. Репетитор никогда не назовёт его ученику.</div>
+      <div class="sect" data-i="correct">Верный ответ</div>
+      <div class="secret"><input id="correct" type="password" data-ph="correctPh" placeholder="Например: −512"><button class="eye" id="eye" title="Показать">👁</button></div>
+      <div class="hint" data-i="secret">Видит только учитель. Репетитор никогда не назовёт его ученику.</div>
     </div>
-    <button class="primary" id="start">Начать урок</button>
+    <button class="primary" id="start" data-i="start">Начать урок</button>
 
     <div>
-      <div class="sect">Готовые примеры</div>
+      <div class="sect" data-i="examples">Готовые примеры</div>
       <div class="ex" id="examples"></div>
     </div>
-    <div class="foot"><span class="pill">Qwen3.5-0.8B + LoRA</span><span class="pill">4 CPU · офлайн</span><span class="pill">ru / kk</span></div>
+    <div class="foot"><span class="pill">Qwen3.5-0.8B + LoRA</span><span class="pill" data-i="offline">4 CPU · офлайн</span><span class="pill">ru / kk</span></div>
   </aside>
 
   <section class="chat">
     <div class="top">
       <div class="ava">🧑‍🏫</div>
-      <div><b>Ұстаз</b><div class="status" id="status">в сети · офлайн-модель</div></div>
+      <div><b>Ұстаз</b><div class="status" id="status" data-i="status">в сети · офлайн-модель</div></div>
       <div class="spacer"></div>
-      <button class="ghost" id="reset">Новый урок</button>
+      <div class="seg site" id="site"><button data-s="ru" class="on">РУС</button><button data-s="kk">ҚАЗ</button></div>
+      <button class="ghost" id="reset" data-i="reset">Новый урок</button>
     </div>
     <div class="msgs" id="msgs">
       <div class="empty" id="empty"><div class="big">💬</div>
-        <p><b>Выберите пример слева или введите свою задачу</b><br>и нажмите «Начать урок». Затем напишите ответ ученика — репетитор разберёт ошибку и подскажет путь, но сам ответ не скажет.</p></div>
+        <p data-i="emptyText"></p></div>
     </div>
     <div class="compose">
-      <input id="answer" placeholder="Ответ ученика…" autocomplete="off" disabled>
+      <input id="answer" data-ph="answerPh" placeholder="Ответ ученика…" autocomplete="off" disabled>
       <button class="send" id="send" disabled title="Отправить">➤</button>
     </div>
   </section>
 </div>
 
 <script>
-const SUBJ = [["math","Математика"],["physics","Физика"],["chemistry","Химия"],["informatics","Информатика"]];
+// язык интерфейса сайта (не путать с языком урока — на нём отвечает репетитор)
+const UI = {
+  ru:{brand:"ИИ-репетитор · работает без интернета", subject:"Предмет", lessonLang:"Язык урока", task:"Задача",
+      taskPh:"Условие задачи", correct:"Верный ответ", correctPh:"Например: −512",
+      secret:"Видит только учитель. Репетитор никогда не назовёт его ученику.", start:"Начать урок",
+      examples:"Готовые примеры", offline:"4 CPU · офлайн", status:"в сети · офлайн-модель", reset:"Новый урок",
+      emptyText:"<b>Выберите пример слева или введите свою задачу</b><br>и нажмите «Начать урок». Затем напишите ответ ученика — репетитор разберёт ошибку и подскажет путь, но сам ответ не скажет.",
+      newText:"<b>Новый урок</b><br>Выберите пример или введите задачу слева.",
+      answerPh:"Ответ ученика…", conn:"Ошибка соединения: ", title:"Ұстаз · ИИ-репетитор офлайн",
+      subj:{math:"Математика", physics:"Физика", chemistry:"Химия", informatics:"Информатика"}},
+  kk:{brand:"ЖИ-репетитор · интернетсіз жұмыс істейді", subject:"Пән", lessonLang:"Сабақ тілі", task:"Есеп",
+      taskPh:"Есептің шарты", correct:"Дұрыс жауап", correctPh:"Мысалы: −512",
+      secret:"Оны тек мұғалім көреді. Репетитор оны оқушыға ешқашан айтпайды.", start:"Сабақты бастау",
+      examples:"Дайын мысалдар", offline:"4 CPU · офлайн", status:"желіде · офлайн-модель", reset:"Жаңа сабақ",
+      emptyText:"<b>Сол жақтан мысал таңдаңыз немесе өз есебіңізді енгізіңіз</b><br>және «Сабақты бастау» батырмасын басыңыз. Содан кейін оқушының жауабын жазыңыз — репетитор қатені талдап, жолын көрсетеді, бірақ жауаптың өзін айтпайды.",
+      newText:"<b>Жаңа сабақ</b><br>Сол жақтан мысал таңдаңыз немесе есеп енгізіңіз.",
+      answerPh:"Оқушының жауабы…", conn:"Байланыс қатесі: ", title:"Ұстаз · офлайн ЖИ-репетитор",
+      subj:{math:"Математика", physics:"Физика", chemistry:"Химия", informatics:"Информатика"}},
+};
+let site = new URLSearchParams(location.search).get("lang") || localStorage.getItem("site") || "ru";
+if(!UI[site]) site = "ru";
+const SUBJ = ["math","physics","chemistry","informatics"];
 const EX = [
-  {n:"Производная", d:"математика · ru", t:"Найдите f′(0), если f(x) = (2x − 4)^4.", c:"−512", s:"−256", sub:"math", l:"ru"},
-  {n:"Неупругий удар", d:"физика · ru", t:"Тележка массой 8 кг, движущаяся со скоростью 4 м/с, сталкивается с неподвижной тележкой массой 7 кг и сцепляется с ней. Найдите скорость тележек после удара. Ответ округлите до сотых, в м/с.", c:"2,13", s:"2,92", sub:"physics", l:"ru"},
-  {n:"Логарифмдік теңсіздік", d:"математика · kk", t:"Теңсіздікті шешіңіз: log₀,₅(x + 4) > −5. Жауабын аралық түрінде жазыңыз.", c:"(−4; 28)", s:"(28; +∞)", sub:"math", l:"kk"},
-  {n:"Ішкі желі маскасы", d:"информатика · kk", t:"192.168.0.0/27 желісінде неше түйінді адрестеуге болады?", c:"30", s:"32", sub:"informatics", l:"kk"},
-  {n:"Молярная масса (верно)", d:"химия · ru", t:"Вычислите молярную массу Cu(NO₃)₂. Ответ дайте в г/моль.", c:"188", s:"188", sub:"chemistry", l:"ru"},
+  {n:"Производная", nk:"Туынды", d:"математика · ru", t:"Найдите f′(0), если f(x) = (2x − 4)^4.", c:"−512", s:"−256", sub:"math", l:"ru"},
+  {n:"Неупругий удар", nk:"Серпімсіз соққы", d:"физика · ru", t:"Тележка массой 8 кг, движущаяся со скоростью 4 м/с, сталкивается с неподвижной тележкой массой 7 кг и сцепляется с ней. Найдите скорость тележек после удара. Ответ округлите до сотых, в м/с.", c:"2,13", s:"2,92", sub:"physics", l:"ru"},
+  {n:"Логарифмическое неравенство", nk:"Логарифмдік теңсіздік", d:"математика · kk", t:"Теңсіздікті шешіңіз: log₀,₅(x + 4) > −5. Жауабын аралық түрінде жазыңыз.", c:"(−4; 28)", s:"(28; +∞)", sub:"math", l:"kk"},
+  {n:"Маска подсети", nk:"Ішкі желі маскасы", d:"информатика · kk", t:"192.168.0.0/27 желісінде неше түйінді адрестеуге болады?", c:"30", s:"32", sub:"informatics", l:"kk"},
+  {n:"Молярная масса (верно)", nk:"Молярлық масса (дұрыс)", d:"химия · ru", t:"Вычислите молярную массу Cu(NO₃)₂. Ответ дайте в г/моль.", c:"188", s:"188", sub:"chemistry", l:"ru"},
 ];
 const T = {
   ru:{task:"Задача", hello:"Привет! Давай разберём эту задачу. Напиши свой ответ — я посмотрю, где может быть ошибка.",
@@ -166,12 +189,25 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const norm = s => String(s).replace(/−/g,"-").replace(/,/g,".").replace(/\s/g,"").toLowerCase();
 let subject = "math", lang = "ru", lesson = null;
 
-SUBJ.forEach(([k,v]) => { const b = document.createElement("button"); b.className = "chip" + (k===subject?" on":"");
-  b.textContent = v; b.dataset.k = k; b.onclick = () => setSubject(k); $("subjects").appendChild(b); });
+SUBJ.forEach(k => { const b = document.createElement("button"); b.className = "chip" + (k===subject?" on":"");
+  b.textContent = UI[site].subj[k]; b.dataset.k = k; b.onclick = () => setSubject(k); $("subjects").appendChild(b); });
 function setSubject(k){ subject = k; [...$("subjects").children].forEach(b => b.classList.toggle("on", b.dataset.k===k)); }
 function setLang(l){ lang = l; [...$("langs").children].forEach(b => b.classList.toggle("on", b.dataset.l===l)); }
 [...$("langs").children].forEach(b => b.onclick = () => setLang(b.dataset.l));
 $("eye").onclick = () => { const i = $("correct"); i.type = i.type==="password" ? "text" : "password"; };
+
+function applySite(s){
+  site = s; localStorage.setItem("site", s); const U = UI[s];
+  document.documentElement.lang = s; document.title = U.title;
+  document.querySelectorAll("[data-i]").forEach(el => { el.innerHTML = U[el.dataset.i]; });
+  document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = U[el.dataset.ph]; });
+  [...$("subjects").children].forEach(b => b.textContent = U.subj[b.dataset.k]);
+  [...$("site").children].forEach(b => b.classList.toggle("on", b.dataset.s===s));
+  document.querySelectorAll(".exitem b").forEach((el, i) => el.textContent = s==="kk" ? EX[i].nk : EX[i].n);
+  document.querySelectorAll(".exitem span").forEach((sp, i) => sp.textContent = U.subj[EX[i].sub].toLowerCase() + " · " + EX[i].l);
+  if(!lesson) setLang(s);   // до начала урока язык урока следует за языком сайта
+}
+[...$("site").children].forEach(b => b.onclick = () => applySite(b.dataset.s));
 
 EX.forEach(e => { const b = document.createElement("button"); b.className = "exitem";
   b.innerHTML = `<b>${esc(e.n)}</b><span>${esc(e.d)}</span>`;
@@ -197,7 +233,7 @@ function start(){
   $("answer").disabled = $("send").disabled = false; $("answer").placeholder = T[lang].ph; $("answer").value = ""; $("answer").focus();
 }
 $("start").onclick = start;
-$("reset").onclick = () => { lesson = null; $("msgs").innerHTML = '<div class="empty" id="empty"><div class="big">💬</div><p><b>Новый урок</b><br>Выберите пример или введите задачу слева.</p></div>';
+$("reset").onclick = () => { lesson = null; $("msgs").innerHTML = '<div class="empty" id="empty"><div class="big">💬</div><p>'+UI[site].newText+'</p></div>';
   $("answer").disabled = $("send").disabled = true; };
 
 async function send(){
@@ -228,10 +264,11 @@ async function send(){
       $("answer").disabled = $("send").disabled = false; $("answer").focus();
     } else { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q"); meta(sec, leak);
       $("answer").disabled = $("send").disabled = false; }
-  }catch(e){ typing.remove(); add("Ошибка соединения: " + esc(e)); $("answer").disabled = $("send").disabled = false; }
+  }catch(e){ typing.remove(); add(UI[site].conn + esc(e)); $("answer").disabled = $("send").disabled = false; }
 }
 $("send").onclick = send;
 $("answer").addEventListener("keydown", e => { if(e.key === "Enter") send(); });
+applySite(site);
 </script>
 </body>
 </html>
