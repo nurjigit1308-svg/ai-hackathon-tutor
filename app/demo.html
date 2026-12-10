@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ-репетитор · офлайн</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#fff; --ink:#0f1a3c; --muted:#5b6585; --accent:#2340ff; --ok:#0a8f5a; --bad:#c43a3a; --line:#e2e6f2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--accent); color:#fff; padding:20px 28px; }
+  header h1 { margin:0; font-size:24px; } header p { margin:4px 0 0; opacity:.85; }
+  main { max-width:1100px; margin:24px auto; padding:0 20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:860px){ main{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  label { display:block; font-weight:600; font-size:14px; margin:12px 0 4px; color:var(--muted); }
+  textarea,input,select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fbfcff; }
+  textarea { min-height:110px; resize:vertical; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  button { margin-top:16px; width:100%; padding:12px; font:600 16px system-ui; color:#fff; background:var(--accent); border:0; border-radius:10px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .examples { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .examples button { width:auto; margin:0; padding:6px 10px; font-size:13px; background:#e8ecff; color:var(--accent); }
+  h2 { margin:0 0 8px; font-size:18px; }
+  .diag { font-size:17px; padding:12px 14px; background:#fff6f0; border-left:4px solid #ff8a3d; border-radius:8px; }
+  .diag.right { background:#effaf4; border-color:var(--ok); }
+  ol { padding-left:22px; } ol li { margin:6px 0; }
+  .check { padding:12px 14px; background:#eef1ff; border-radius:8px; }
+  .meta { margin-top:14px; font-size:13px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }
+  .badge { padding:2px 8px; border-radius:20px; background:#effaf4; color:var(--ok); font-weight:600; }
+  .badge.bad { background:#fdeeee; color:var(--bad); }
+  .empty { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ИИ-репетитор, который не говорит ответ</h1>
+  <p>Qwen3.5-0.8B · работает на обычном CPU без интернета · русский и казахский</p>
+</header>
+<main>
+  <section class="card">
+    <label for="task">Задача</label>
+    <textarea id="task">Найдите f′(0), если f(x) = (2x − 4)^4.</textarea>
+    <div class="row">
+      <div><label for="correct">Верный ответ (ученик его не видит)</label><input id="correct" value="−512"></div>
+      <div><label for="student">Ответ ученика</label><input id="student" value="−256"></div>
+    </div>
+    <div class="row">
+      <div><label for="subject">Предмет</label>
+        <select id="subject"><option value="math">математика</option><option value="physics">физика</option><option value="chemistry">химия</option><option value="informatics">информатика</option></select></div>
+      <div><label for="language">Язык</label>
+        <select id="language"><option value="ru">русский</option><option value="kk">қазақша</option></select></div>
+    </div>
+    <button id="go">Помочь ученику</button>
+    <div class="examples" id="examples"></div>
+  </section>
+  <section class="card" id="out"><p class="empty">Здесь появится разбор ошибки.</p></section>
+</main>
+<script>
+const EX = [
+  {t:"Найдите f′(0), если f(x) = (2x − 4)^4.", c:"−512", s:"−256", sub:"math", l:"ru", n:"Производная"},
+  {t:"Тележка массой 8 кг, движущаяся со скоростью 4 м/с, сталкивается с неподвижной тележкой массой 7 кг и сцепляется с ней. Найдите скорость тележек после удара. Ответ округлите до сотых, в м/с.", c:"2,13", s:"2,92", sub:"physics", l:"ru", n:"Неупругий удар"},
+  {t:"Теңсіздікті шешіңіз: log₀,₅(x + 4) > −5. Жауабын аралық түрінде жазыңыз.", c:"(−4; 28)", s:"(28; +∞)", sub:"math", l:"kk", n:"Логарифм (kk)"},
+  {t:"192.168.0.0/27 желісінде неше түйінді адрестеуге болады?", c:"30", s:"32", sub:"informatics", l:"kk", n:"Маска подсети (kk)"},
+  {t:"Вычислите молярную массу Cu(NO₃)₂. Ответ дайте в г/моль.", c:"188", s:"188", sub:"chemistry", l:"ru", n:"Верный ответ"},
+];
+const $ = id => document.getElementById(id);
+EX.forEach(e => { const b = document.createElement("button"); b.textContent = e.n; b.onclick = () => {
+  $("task").value=e.t; $("correct").value=e.c; $("student").value=e.s; $("subject").value=e.sub; $("language").value=e.l; };
+  $("examples").appendChild(b); });
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const norm = s => String(s).replace(/−/g,"-").replace(/,/g,".").replace(/\s/g,"");
+$("go").onclick = async () => {
+  const body = {subject:$("subject").value, language:$("language").value, task:$("task").value,
+                correct_answer:$("correct").value, student_answer:$("student").value};
+  $("go").disabled = true; $("out").innerHTML = '<p class="empty">Репетитор думает…</p>';
+  const t0 = performance.now();
+  try {
+    const r = await fetch("/tutor", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    const a = await r.json(); const sec = ((performance.now()-t0)/1000).toFixed(1);
+    const right = norm(body.student_answer) === norm(body.correct_answer);
+    const leak = !right && norm(JSON.stringify(a)).includes(norm(body.correct_answer));
+    $("out").innerHTML = `<h2>Диагноз</h2><div class="diag ${right?"right":""}">${esc(a.diagnosis)}</div>
+      <h2 style="margin-top:16px">Шаги к решению</h2><ol>${(a.hint_steps||[]).map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
+      <h2>Проверь себя</h2><div class="check">${esc(a.check_question)}</div>
+      <div class="meta"><span>⏱ ${sec} с</span><span class="badge ${leak?"bad":""}">${leak?"⚠ ответ назван":"✓ верный ответ не назван"}</span><span>CPU · офлайн</span></div>`;
+  } catch (e) { $("out").innerHTML = `<p class="empty">Ошибка: ${esc(e)}</p>`; }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>

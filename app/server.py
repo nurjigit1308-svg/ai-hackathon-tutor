@@ -3,7 +3,10 @@
 Запуск: uvicorn app.server:app --host 0.0.0.0 --port 8000
 """
 
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from app.tutor import Tutor
@@ -19,6 +22,15 @@ class TutorRequest(BaseModel):
     task: str
     correct_answer: str
     student_answer: str
+
+
+DEMO_HTML = (Path(__file__).with_name("demo.html")).read_text(encoding="utf-8")
+
+
+@app.get("/", response_class=HTMLResponse)
+def demo():
+    """Демо-страница для питча: форма -> POST /tutor."""
+    return DEMO_HTML
 
 
 @app.get("/health")
