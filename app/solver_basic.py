@@ -151,6 +151,10 @@ def bare_formula(t, low):
         if (L - R).free_symbols != {X}:
             return None
         sols = sorted({val(z) for z in sp.solve(sp.Eq(L, R), X) if z.is_real}, key=float)
+        if sols and re.search(r"больш|үлкен", low):
+            return [sols[-1]]
+        if sols and re.search(r"меньш|кіші", low):
+            return [sols[0]]
         return sols or None
     if "=" in b or "x" in b:
         return None
