@@ -27,6 +27,11 @@
   .compose textarea{flex:1;min-height:48px;max-height:180px;resize:none;overflow:hidden;border-radius:24px;padding:13px 18px;line-height:1.4}
   .compose textarea.hide{-webkit-text-security:disc}
   .lock{opacity:.85;letter-spacing:.2em}
+  .dk{flex:none;border:1px solid #ffd9b8;background:var(--warnbg);color:#b8530c;border-radius:999px;padding:0 16px;
+      font-family:inherit;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .dk:hover{background:#ffe9d6}
+  .dk:disabled{opacity:.5;cursor:wait}
+  .dk[hidden]{display:none}
   .me .lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8;margin-bottom:2px}
 
   /* ---------- левая панель ---------- */
@@ -178,6 +183,7 @@
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="compose">
+      <button class="dk" id="dk" hidden>🤔 <span id="dkLbl"></span></button>
       <textarea id="answer" rows="1" autocomplete="off"></textarea>
       <button class="send" id="send">➤</button>
     </div>
@@ -238,11 +244,17 @@ const T = {
   ru:{askCorrect:"Принято! Теперь напишите верный ответ — он будет скрыт, ученику я его не покажу.", correctLbl:"Верный ответ · скрыт",
       task:"Задача", hello:"Привет! Давай разберём эту задачу. Напиши свой ответ — я посмотрю, где может быть ошибка.",
       err:"Разбор ошибки", ok:"Верно!", steps:"Шаги к решению", more:"Следующая подсказка", q:"Проверь себя",
-      again:"Попробуй ещё раз — напиши новый ответ.", safe:"✓ ответ не назван", unsafe:"⚠ ответ назван"},
+      again:"Попробуй ещё раз — напиши новый ответ.", safe:"✓ ответ не назван", unsafe:"⚠ ответ назван",
+      dkBtn:"Не знаю ответа", dkSay:"не знаю", dkSteps:"Разберём по шагам",
+      dkIntro:"Ничего страшного — давай разберёмся вместе. Я объясню путь решения по шагам, а ответ ты найдёшь сам.",
+      dkTry:"Теперь попробуй решить по этим шагам и напиши свой ответ. Если снова застрянешь — нажми «Не знаю ответа»."},
   kk:{askCorrect:"Қабылдадым! Енді дұрыс жауапты жазыңыз — ол жасырын болады, оқушыға көрсетпеймін.", correctLbl:"Дұрыс жауап · жасырын",
       task:"Есеп", hello:"Сәлем! Осы есепті бірге талдайық. Жауабыңды жаз — қай жерде қате кеткенін қараймын.",
       err:"Қатені талдау", ok:"Дұрыс!", steps:"Шешу қадамдары", more:"Келесі кеңес", q:"Өзіңді тексер",
-      again:"Тағы көріп көр — жаңа жауабыңды жаз.", safe:"✓ жауап айтылмады", unsafe:"⚠ жауап айтылды"},
+      again:"Тағы көріп көр — жаңа жауабыңды жаз.", safe:"✓ жауап айтылмады", unsafe:"⚠ жауап айтылды",
+      dkBtn:"Жауабын білмеймін", dkSay:"білмеймін", dkSteps:"Қадам бойынша талдайық",
+      dkIntro:"Ештеңе етпейді — бірге талдайық. Шешу жолын қадам бойынша түсіндіремін, ал жауапты өзің табасың.",
+      dkTry:"Енді осы қадамдар бойынша шешіп көр де, жауабыңды жаз. Тағы қиналсаң — «Жауабын білмеймін» батырмасын бас."},
 };
 const $ = id => document.getElementById(id);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -281,6 +293,8 @@ function setStage(s){
   stage = s; const a = $("answer"); a.classList.toggle("hide", s === "correct");
   a.placeholder = UI[site][{task:"taskChatPh", correct:"correctChatPh", answer:"answerPh"}[s]];
   a.disabled = $("send").disabled = false;
+  $("dk").hidden = s !== "answer"; $("dk").disabled = false;
+  if(lesson) $("dkLbl").textContent = T[lesson.lang].dkBtn;   // кнопка на языке урока
 }
 function emptyChat(){ $("msgs").innerHTML = `<div class="empty" id="empty"><div class="big">💬</div><p>${UI[site].emptyText}</p></div>`;
   lesson = null; draftTask = ""; setStage("task"); }
@@ -331,11 +345,14 @@ function loadLesson(L){
   $("task").value = L.t; $("correct").value = L.c; $("correct").type = "password"; setSubject(L.sub); setLang(L.l);
   start(L.s, title(L.X, L.l));
 }
-async function send(){
-  const ans = $("answer").value.trim(); if(!ans || !lesson) return;
+// help = ученик нажал «Не знаю»: репетитор объясняет путь по шагам, ответ не называет
+async function send(help=false){
+  if(!lesson) return;
   const L = T[lesson.lang];
+  const ans = help ? L.dkSay : $("answer").value.trim(); if(!ans) return;
   lesson.subject = subject;   // предмет можно поправить в панели во время урока
-  add(esc(ans), true); $("answer").value = ""; grow(); $("answer").disabled = $("send").disabled = true;
+  add(help ? esc(L.dkBtn) : esc(ans), true); if(!help){ $("answer").value = ""; grow(); }
+  $("answer").disabled = $("send").disabled = $("dk").disabled = true;
   const typing = add('<span class="typing"><i></i><i></i><i></i></span>'); typing.querySelector(".bubble").style.padding = "0";
   const t0 = performance.now();
   try{
@@ -344,14 +361,19 @@ async function send(){
     if(!r.ok) throw new Error("HTTP " + r.status);
     const a = await r.json(); const sec = ((performance.now()-t0)/1000).toFixed(1);
     typing.remove();
-    const right = norm(ans) === norm(lesson.correct);
-    const leak = !right && leaks([a.diagnosis, ...(a.hint_steps||[]), a.check_question].join(" \n "), lesson.correct);
-    add(`<span class="tag">${right?L.ok:L.err}</span><div>${esc(a.diagnosis)}</div>`, false, "diag" + (right?" ok":""));
+    const right = !help && norm(ans) === norm(lesson.correct);
     const hints = a.hint_steps || [];
-    const finish = () => { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q");
-      if(!right) add(esc(L.again)); meta(sec, leak); };
+    // В режиме «не знаю» диагноз не показываем: он описал бы ошибку, которой ученик не делал.
+    const shown_text = help ? hints.join(" \n ") : [a.diagnosis, ...hints, a.check_question].join(" \n ");
+    const leak = !right && leaks(shown_text, lesson.correct);
+    if(help) add(esc(L.dkIntro));
+    else add(`<span class="tag">${right?L.ok:L.err}</span><div>${esc(a.diagnosis)}</div>`, false, "diag" + (right?" ok":""));
+    const finish = () => {
+      if(help) add(esc(L.dkTry));
+      else { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q"); if(!right) add(esc(L.again)); }
+      meta(sec, leak); };
     if(hints.length){
-      const row = add(`<span class="tag">${L.steps}</span><div class="list"></div>`, false, "steps");
+      const row = add(`<span class="tag">${help ? L.dkSteps : L.steps}</span><div class="list"></div>`, false, "steps");
       const list = row.querySelector(".list"); let shown = 0;
       const btn = document.createElement("button"); btn.className = "more"; btn.textContent = L.more;
       const showNext = () => { const s = document.createElement("div"); s.className = "step";
@@ -360,9 +382,10 @@ async function send(){
       btn.onclick = showNext; row.querySelector(".bubble").appendChild(btn); showNext();
     } else finish();
   }catch(e){ typing.remove(); add(UI[site].conn + esc(e.message || e)); }
-  $("answer").disabled = $("send").disabled = false; $("answer").focus();
+  $("answer").disabled = $("send").disabled = $("dk").disabled = false; $("answer").focus();
 }
 $("send").onclick = chatInput;
+$("dk").onclick = () => send(true);
 $("answer").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); chatInput(); } });
 // Боковая панель: скрыть / показать, состояние запоминается
 if(localStorage.getItem("noside") === "1") document.body.classList.add("noside");
