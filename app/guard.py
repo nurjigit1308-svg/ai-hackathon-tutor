@@ -42,7 +42,8 @@ def language_ok(text: str, language: str) -> bool:
 # Такой ответ лучше перегенерировать или заменить грамотным безопасным.
 
 KK_WORD = re.compile(r"[a-zа-яёәғқңөұүһі]+", re.I)
-_LATIN_WORD = re.compile(r"(?<![\w\\])[a-z]{3,}(?![\w(])", re.I)
+# английское слово: только строчные, от 4 букв, не часть формулы (pV = nRT, mgh, sqrt(x), e^x)
+_LATIN_WORD = re.compile(r"(?<![\w\\=+*/^·(_.])[a-z]{4,}(?![\w(=+*/^·²³⁻_.])")
 _MIXED = re.compile(r"\b(?=\w*[a-z])(?=\w*[а-яёәғқңөұүһі])[a-zа-яёәғқңөұүһі]+\b", re.I)
 _VOCAB_PATH = Path(__file__).with_name("kk_vocab.txt")
 _kk_vocab: set[str] | None = None
@@ -63,7 +64,8 @@ def stray_latin(text: str, task: str) -> bool:
         return True
     allowed = task_words | {"sin", "cos", "tg", "ctg", "lim", "log", "ln", "max", "min", "mod", "div",
                             "and", "or", "not", "xor", "true", "false", "python", "print", "range",
-                            "len", "if", "else", "for", "while", "def", "return", "int", "str", "list"}
+                            "len", "if", "else", "elif", "for", "while", "def", "return", "int", "str", "list",
+                            "sqrt", "floor", "ceil", "none", "null", "break", "append", "input", "bool", "float"}
     return any(w.lower() not in allowed for w in _LATIN_WORD.findall(text))
 
 
