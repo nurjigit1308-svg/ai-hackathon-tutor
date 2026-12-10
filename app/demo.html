@@ -8,23 +8,30 @@
   :root{
     --bg:#eef1f8; --panel:#ffffff; --ink:#111a33; --muted:#6a7393; --line:#e4e8f3;
     --accent:#3b4bff; --accent2:#7a5cff; --soft:#f3f5ff;
-    --ok:#12a26a; --okbg:#e9f8f1; --warn:#ff8a3d; --warnbg:#fff4ec;
-    --me:#3b4bff; --shadow:0 10px 30px rgba(28,40,110,.08);
+    --ok:#12a26a; --okbg:#e9f8f1; --warnbg:#fff4ec;
+    --math:#3b4bff; --physics:#0ea5a4; --chemistry:#e2558a; --informatics:#f08c1a;
+    --shadow:0 10px 30px rgba(28,40,110,.08);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);
        background:radial-gradient(1200px 600px at 10% -10%,#dfe4ff 0,transparent 60%),
                   radial-gradient(900px 500px at 110% 110%,#efe6ff 0,transparent 60%),var(--bg)}
-  .app{height:100vh;display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
-  @media (max-width:900px){.app{grid-template-columns:1fr;height:auto}.side{order:2}}
+  a{color:var(--accent)}
+  .app{height:100vh;display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px;max-width:1440px;margin:0 auto}
+  @media (max-width:900px){.app{grid-template-columns:1fr;height:auto}}
 
-  /* ---------- левая панель: задача ---------- */
+  /* ---------- левая панель ---------- */
   .side{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:auto}
   .brand{display:flex;align-items:center;gap:12px}
   .logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;
         background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(59,75,255,.35)}
   .brand b{display:block;font-size:17px}.brand span{color:var(--muted);font-size:12.5px}
+  .nav{display:grid;gap:4px;background:var(--soft);padding:5px;border-radius:16px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+  .nav a .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#fff;font-size:15px}
+  .nav a.on{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .nav a.on .ic{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
   .sect{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px;transition:.15s}
@@ -33,40 +40,46 @@
   .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
   .seg button{border:0;background:transparent;padding:7px 16px;border-radius:9px;font-family:inherit;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .seg.site button{padding:6px 12px;font-size:12.5px;letter-spacing:.04em}
   textarea,input{width:100%;font:inherit;color:inherit;border:1px solid var(--line);background:#fafbff;border-radius:14px;padding:12px 14px;outline:none;transition:.15s}
   textarea:focus,input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(59,75,255,.1)}
-  textarea{min-height:110px;resize:vertical}
-  .secret{position:relative}
-  .secret input{padding-right:44px}
+  textarea{min-height:100px;resize:vertical}
+  .secret{position:relative}.secret input{padding-right:44px}
   .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:17px;opacity:.6}
   .hint{font-size:12px;color:var(--muted);margin-top:6px}
   .primary{border:0;border-radius:14px;padding:13px;font-family:inherit;font-weight:600;font-size:15px;color:#fff;cursor:pointer;
-           background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 18px rgba(59,75,255,.3);transition:.15s}
+           background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 18px rgba(59,75,255,.3);transition:.15s;text-decoration:none;text-align:center}
   .primary:hover{transform:translateY(-1px)}
   .ex{display:grid;gap:8px}
-  .exitem{text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;transition:.15s}
+  .exitem{text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;transition:.15s;color:inherit;text-decoration:none;display:block}
   .exitem:hover{border-color:#c9cff0;background:var(--soft)}
   .exitem b{font-size:13.5px;display:block}.exitem span{font-size:12px;color:var(--muted)}
+  .all{font-size:13.5px;font-weight:600;text-decoration:none}
   .foot{margin-top:auto;font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
   .pill{background:var(--soft);padding:4px 10px;border-radius:999px}
+  .form{display:flex;flex-direction:column;gap:16px}
 
-  /* ---------- чат ---------- */
-  .chat{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  /* ---------- общие для правой части ---------- */
+  .view{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .view[hidden]{display:none}
   .top{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
-  .ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;
-       background:linear-gradient(135deg,#ffe9d6,#ffd2e0)}
+  .top .spacer{flex:1}
+  .ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;background:linear-gradient(135deg,#ffe9d6,#ffd2e0)}
   .top b{display:block}.status{font-size:12.5px;color:var(--ok);display:flex;align-items:center;gap:6px}
   .status:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
-  .top .spacer{flex:1}
-  .seg.site button{padding:6px 12px;font-size:12.5px;letter-spacing:.04em}
-  .ghost{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
+  .ghost{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--muted);text-decoration:none}
+  .h1{font-size:22px;font-weight:800;margin:0}
+  .sub{color:var(--muted);font-size:13.5px}
+  .scroll{flex:1;overflow:auto;padding:22px}
+
+  /* ---------- чат ---------- */
   .msgs{flex:1;overflow:auto;padding:24px 22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;min-height:300px}
   .row{display:flex;gap:10px;align-items:flex-end;animation:in .25s ease}
   .row.me{justify-content:flex-end}
   .row .ava{width:32px;height:32px;font-size:16px}
   @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .bubble{max-width:min(620px,82%);padding:12px 16px;border-radius:18px;background:var(--soft);border-bottom-left-radius:6px}
-  .me .bubble{background:var(--me);color:#fff;border-radius:18px;border-bottom-right-radius:6px}
+  .me .bubble{background:var(--accent);color:#fff;border-radius:18px;border-bottom-right-radius:6px}
   .task{background:#fff;border:1px solid var(--line)}
   .task .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
   .task .txt{font-size:16px}
@@ -75,12 +88,11 @@
   .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:6px;background:#ffe3cf;color:#b8530c}
   .diag.ok .tag{background:#cdeedf;color:#0b7a4e}
   .steps{background:#fff;border:1px solid var(--line)}
+  .steps .tag{background:#e8ebff;color:var(--accent)}
   .step{display:flex;gap:10px;padding:6px 0;animation:in .25s ease}
-  .num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:#fff;
-       background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   .more{margin-top:8px;border:0;background:var(--soft);color:var(--accent);font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:10px;cursor:pointer}
-  .q{background:#eef0ff;border:1px solid #dfe3ff}
-  .q .tag{background:#dfe3ff;color:var(--accent)}
+  .q{background:#eef0ff;border:1px solid #dfe3ff}.q .tag{background:#dfe3ff;color:var(--accent)}
   .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;margin:-6px 0 0 42px}
   .safe{color:var(--ok);font-weight:600}.unsafe{color:#c43a3a;font-weight:600}
   .typing{display:inline-flex;gap:4px;padding:14px 16px}
@@ -89,153 +101,248 @@
   @keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
   .compose{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);background:#fcfcff}
   .compose input{border-radius:999px;padding:13px 18px}
-  .send{flex:none;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:20px;
-        background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 14px rgba(59,75,255,.3)}
+  .send{flex:none;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 14px rgba(59,75,255,.3)}
   .send:disabled{opacity:.5;cursor:wait}
-  .empty{margin:auto;text-align:center;color:var(--muted);max-width:420px}
+  .empty{margin:auto;text-align:center;color:var(--muted);max-width:440px}
   .empty .big{font-size:44px}
+
+  /* ---------- библиотека уроков ---------- */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .card{border:1px solid var(--line);border-radius:18px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transition:.15s}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .stripe{height:6px}
+  .card .body{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+  .card h3{margin:0;font-size:16px}
+  .prev{color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .card .act{display:flex;gap:8px;padding:0 16px 14px}
+  .card .act .primary{flex:1;padding:10px;font-size:14px;border-radius:12px}
+  .newtab{width:42px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;text-decoration:none;color:var(--muted);font-size:16px}
+  .newtab:hover{background:var(--soft)}
+
+  /* ---------- Гарвард ---------- */
+  .hero{border-radius:20px;padding:26px;color:#fff;background:linear-gradient(135deg,#a51c30,#6b1020);position:relative;overflow:hidden}
+  .hero:after{content:"VERITAS";position:absolute;right:-10px;bottom:-22px;font-size:90px;font-weight:900;opacity:.08;letter-spacing:.05em}
+  .hero h2{margin:0 0 6px;font-size:26px}.hero p{margin:0;opacity:.9;max-width:720px}
+  .studies{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:18px 0}
+  .study{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}
+  .study .yr{font-size:12px;font-weight:700;color:#a51c30;text-transform:uppercase;letter-spacing:.05em}
+  .study h3{margin:6px 0 4px;font-size:17px}
+  .study .who{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .big2{font-size:34px;font-weight:900;color:#a51c30;line-height:1}
+  .study ul{margin:10px 0 0;padding-left:18px}.study li{margin:4px 0}
+  .h2{font-size:18px;font-weight:800;margin:22px 0 12px}
+  .princ{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .pr{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;display:grid;gap:6px}
+  .pr .t{font-weight:700;display:flex;gap:8px;align-items:center}
+  .pr .t span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fbe9ec;color:#a51c30;font-size:13px;flex:none}
+  .pr .how{font-size:13.5px;color:var(--muted)}
+  .pr .how b{color:var(--ok)}
+  .note{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="logo">Ұ</div><div><b>Ұстаз</b><span data-i="brand">ИИ-репетитор · работает без интернета</span></div></div>
+    <div class="brand"><div class="logo">Ұ</div><div><b>Ұстаз</b><span data-i="brand"></span></div></div>
+    <nav class="nav">
+      <a href="#/" data-r="chat"><span class="ic">💬</span><span data-i="navChat"></span></a>
+      <a href="#/lessons" data-r="lessons"><span class="ic">📚</span><span data-i="navLessons"></span></a>
+      <a href="#/harvard" data-r="harvard"><span class="ic">🎓</span><span data-i="navHarvard"></span></a>
+    </nav>
 
-    <div>
-      <div class="sect" data-i="subject">Предмет</div>
-      <div class="chips" id="subjects"></div>
+    <div class="form" id="form">
+      <div><div class="sect" data-i="subject"></div><div class="chips" id="subjects"></div></div>
+      <div><div class="sect" data-i="lessonLang"></div>
+        <div class="seg" id="langs"><button data-l="ru" class="on">Русский</button><button data-l="kk">Қазақша</button></div></div>
+      <div><div class="sect" data-i="task"></div><textarea id="task" data-ph="taskPh"></textarea></div>
+      <div><div class="sect" data-i="correct"></div>
+        <div class="secret"><input id="correct" type="password" data-ph="correctPh"><button class="eye" id="eye">👁</button></div>
+        <div class="hint" data-i="secret"></div></div>
+      <button class="primary" id="start" data-i="start"></button>
+      <div><div class="sect" data-i="quick"></div><div class="ex" id="quick"></div>
+        <div style="margin-top:8px"><a class="all" href="#/lessons" data-i="allLessons"></a></div></div>
     </div>
-    <div>
-      <div class="sect" data-i="lessonLang">Язык урока</div>
-      <div class="seg" id="langs"><button data-l="ru" class="on">Русский</button><button data-l="kk">Қазақша</button></div>
-    </div>
-    <div>
-      <div class="sect" data-i="task">Задача</div>
-      <textarea id="task" data-ph="taskPh" placeholder="Условие задачи"></textarea>
-    </div>
-    <div>
-      <div class="sect" data-i="correct">Верный ответ</div>
-      <div class="secret"><input id="correct" type="password" data-ph="correctPh" placeholder="Например: −512"><button class="eye" id="eye" title="Показать">👁</button></div>
-      <div class="hint" data-i="secret">Видит только учитель. Репетитор никогда не назовёт его ученику.</div>
-    </div>
-    <button class="primary" id="start" data-i="start">Начать урок</button>
-
-    <div>
-      <div class="sect" data-i="examples">Готовые примеры</div>
-      <div class="ex" id="examples"></div>
-    </div>
-    <div class="foot"><span class="pill">Qwen3.5-0.8B + LoRA</span><span class="pill" data-i="offline">4 CPU · офлайн</span><span class="pill">ru / kk</span></div>
+    <div class="foot"><span class="pill">Qwen3.5-0.8B + LoRA</span><span class="pill" data-i="offline"></span><span class="pill">ru / kk</span></div>
   </aside>
 
-  <section class="chat">
+  <!-- урок-чат -->
+  <section class="view" id="v-chat">
     <div class="top">
       <div class="ava">🧑‍🏫</div>
-      <div><b>Ұстаз</b><div class="status" id="status" data-i="status">в сети · офлайн-модель</div></div>
+      <div><b>Ұстаз</b><div class="status" data-i="status"></div></div>
       <div class="spacer"></div>
-      <div class="seg site" id="site"><button data-s="ru" class="on">РУС</button><button data-s="kk">ҚАЗ</button></div>
-      <button class="ghost" id="reset" data-i="reset">Новый урок</button>
+      <div class="seg site"><button data-s="ru">РУС</button><button data-s="kk">ҚАЗ</button></div>
+      <button class="ghost" id="reset" data-i="reset"></button>
     </div>
-    <div class="msgs" id="msgs">
-      <div class="empty" id="empty"><div class="big">💬</div>
-        <p data-i="emptyText"></p></div>
-    </div>
+    <div class="msgs" id="msgs"></div>
     <div class="compose">
-      <input id="answer" data-ph="answerPh" placeholder="Ответ ученика…" autocomplete="off" disabled>
-      <button class="send" id="send" disabled title="Отправить">➤</button>
+      <input id="answer" data-ph="answerPh" autocomplete="off" disabled>
+      <button class="send" id="send" disabled>➤</button>
     </div>
+  </section>
+
+  <!-- библиотека уроков -->
+  <section class="view" id="v-lessons" hidden>
+    <div class="top">
+      <div><p class="h1" data-i="libTitle"></p><div class="sub" id="libSub"></div></div>
+      <div class="spacer"></div>
+      <div class="seg site"><button data-s="ru">РУС</button><button data-s="kk">ҚАЗ</button></div>
+    </div>
+    <div class="scroll">
+      <div class="filters">
+        <div class="chips" id="fSubj"></div>
+        <div class="seg" id="fLang"><button data-f="all" class="on" data-i="all"></button><button data-f="ru">RU</button><button data-f="kk">KK</button></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- Гарвард -->
+  <section class="view" id="v-harvard" hidden>
+    <div class="top">
+      <div><p class="h1" data-i="navHarvard"></p><div class="sub" data-i="harvSub"></div></div>
+      <div class="spacer"></div>
+      <div class="seg site"><button data-s="ru">РУС</button><button data-s="kk">ҚАЗ</button></div>
+    </div>
+    <div class="scroll" id="harv"></div>
   </section>
 </div>
 
 <script>
-// язык интерфейса сайта (не путать с языком урока — на нём отвечает репетитор)
+const LESSONS = [{"id": "math-ru-77", "sub": "math", "l": "ru", "lvl": "вуз", "topic": "интегрирование по частям", "t": "Вычислите ∫₀^4 x·e^(2x) dx. Ответ округлите до сотых.", "c": "5216,93", "s": "5961,92"}, {"id": "math-ru-21", "sub": "math", "l": "ru", "lvl": "старшая школа", "topic": "тригонометрическое уравнение на отрезке", "t": "Сколько корней имеет уравнение sin(3x) = 0 на отрезке [−π; π]?", "c": "7", "s": "5"}, {"id": "math-ru-23", "sub": "math", "l": "ru", "lvl": "вуз", "topic": "определённый интеграл степенной функции", "t": "Вычислите ∫₀^3 5x^5 dx. Ответ запишите обыкновенной дробью или целым числом.", "c": "1215/2", "s": "1215/2"}, {"id": "math-kk-61", "sub": "math", "l": "kk", "lvl": "старшая школа", "topic": "сочетания и размещения", "t": "22 адамнан тұратын топтан 5 делегатты неше тәсілмен таңдауға болады?", "c": "26334", "s": "3160080"}, {"id": "math-kk-16", "sub": "math", "l": "kk", "lvl": "старшая школа", "topic": "тригонометрическое уравнение на отрезке", "t": "sin(12x) = 0 теңдеуінің [0; π] кесіндісінде неше түбірі бар?", "c": "13", "s": "11"}, {"id": "math-kk-5", "sub": "math", "l": "kk", "lvl": "вуз", "topic": "производная сложной функции", "t": "Егер f(x) = (5x + 4)^5 болса, f′(1) мәнін табыңыз.", "c": "164025", "s": "164025"}, {"id": "phys-ru-94", "sub": "physics", "l": "ru", "lvl": "старшая школа", "topic": "неупругий удар", "t": "Тележка массой 2 кг, движущаяся со скоростью 6 м/с, сталкивается с неподвижной тележкой массой 8 кг и сцепляется с ней. Найдите скорость тележек после удара. Ответ округлите до сотых, в м/с.", "c": "1,2", "s": "2,68"}, {"id": "phys-ru-8", "sub": "physics", "l": "ru", "lvl": "старшая школа", "topic": "КПД цикла Карно", "t": "Температура нагревателя идеальной тепловой машины 800 °C, холодильника — 70 °C. Найдите КПД машины. Ответ в процентах, округлите до десятых.", "c": "68", "s": "91,2"}, {"id": "phys-ru-91", "sub": "physics", "l": "ru", "lvl": "старшая школа", "topic": "закон радиоактивного распада", "t": "Период полураспада изотопа 12 суток. Сколько ядер из 1000 останется нераспавшимися через 60 суток? Ответ округлите до целых.", "c": "31", "s": "31"}, {"id": "phys-kk-87", "sub": "physics", "l": "kk", "lvl": "старшая школа", "topic": "смешанное соединение резисторов", "t": "10 Ом және 20 Ом резисторлары параллель жалғанған, оларға 2 Ом резисторы тізбектей қосылған. Тізбектің жалпы кедергісін табыңыз. Жауабын оммен, жүздікке дейін дөңгелектеңіз.", "c": "8,67", "s": "32"}, {"id": "phys-kk-89", "sub": "physics", "l": "kk", "lvl": "старшая школа", "topic": "неупругий удар", "t": "12 м/с жылдамдықпен қозғалған массасы 3 кг арба массасы 6 кг тыныштықтағы арбаға соғылып, онымен ілініседі. Соқтығысудан кейінгі арбалардың жылдамдығын табыңыз. Жауабын м/с-пен, жүздікке дейін дөңгелектеңіз.", "c": "4", "s": "6,93"}, {"id": "phys-kk-65", "sub": "physics", "l": "kk", "lvl": "старшая школа", "topic": "мёртвая петля", "t": "Радиусы 5,1 м өлі тұзақтан шарик үйкеліссіз әрі ажырамай өтуі үшін, оны ең аз қандай биіктіктен жіберу керек? Жауабын метрмен, жүздікке дейін дөңгелектеңіз.", "c": "12,75", "s": "12,75"}, {"id": "chem-ru-56", "sub": "chemistry", "l": "ru", "lvl": "старшая школа", "topic": "массовая доля элемента", "t": "Вычислите массовую долю элемента Fe в соединении Fe₂O₃ (M = 160 г/моль). Ответ в %, округлите до десятых.", "c": "70", "s": "35"}, {"id": "chem-ru-68", "sub": "chemistry", "l": "ru", "lvl": "старшая школа", "topic": "объём газа при нестандартных условиях", "t": "Какой объём займут 0,5 моль газа при температуре 25 °C и давлении 250 кПа? Ответ в литрах, округлите до десятых (R = 8,31 Дж/(моль·К)).", "c": "5", "s": "11,2"}, {"id": "chem-ru-17", "sub": "chemistry", "l": "ru", "lvl": "старшая школа", "topic": "расчёт по недостатку", "t": "Для реакции N₂ + 3H₂ → 2NH₃ взяли 54 г N₂ и 32 г H₂. Какая масса аммиака (NH₃) образуется? Ответ в граммах, округлите до десятых.", "c": "65,6", "s": "65,6"}, {"id": "chem-kk-29", "sub": "chemistry", "l": "kk", "lvl": "старшая школа", "topic": "pH сильной кислоты", "t": "Ерітіндідегі HCl концентрациясы 0,05 моль/л. Ерітіндіні сумен 100 есе сұйылтты. pH мәнін табыңыз (диссоциация толық). Жауабын жүздікке дейін дөңгелектеңіз.", "c": "3,3", "s": "1,3"}, {"id": "chem-kk-92", "sub": "chemistry", "l": "kk", "lvl": "старшая школа", "topic": "константа равновесия", "t": "N₂ + 3H₂ ⇌ 2NH₃ тепе-теңдігі үшін тепе-теңдік концентрациялары (моль/л): [N₂] = 0,5, [H₂] = 0,2, [NH₃] = 0,4. Kc мәнін табыңыз. Жауабын жүздікке дейін дөңгелектеңіз.", "c": "40", "s": "4"}, {"id": "chem-kk-42", "sub": "chemistry", "l": "kk", "lvl": "вуз", "topic": "законы Фарадея", "t": "Никель тұзының ерітіндісі арқылы 60 мин бойы 10 А ток өткізілді. Катодта металдың қандай массасы бөлінді (F = 96500 Кл/моль)? Жауабын граммен, жүздікке дейін дөңгелектеңіз.", "c": "10,95", "s": "10,95"}, {"id": "info-ru-79", "sub": "informatics", "l": "ru", "lvl": "вуз", "topic": "кратчайший путь в графе", "t": "Неориентированный граф задан списком рёбер с весами: A–C: 6, B–C: 9, B–D: 5, B–E: 10, C–D: 5. Найдите длину кратчайшего пути из A в E.", "c": "25", "s": "26"}, {"id": "info-ru-14", "sub": "informatics", "l": "ru", "lvl": "старшая школа", "topic": "таблица истинности с импликацией", "t": "Сколько строк таблицы истинности выражения (A → B) → C содержат значение «истина» (переменных три)?", "c": "5", "s": "1"}, {"id": "info-ru-57", "sub": "informatics", "l": "ru", "lvl": "старшая школа", "topic": "перевод из шестнадцатеричной системы", "t": "Переведите шестнадцатеричное число FFDB₁₆ в десятичную систему счисления.", "c": "65499", "s": "65499"}, {"id": "info-kk-33", "sub": "informatics", "l": "kk", "lvl": "старшая школа", "topic": "информационный объём сообщения", "t": "Әліпбиде 30 символ бар, әр символ бірдей, мүмкін болатын ең аз бит санымен кодталады. 64 символдан тұратын хабарламаның ақпараттық көлемі неше байт (бүтінге дейін жоғары дөңгелектеңіз)?", "c": "40", "s": "32"}, {"id": "info-kk-36", "sub": "informatics", "l": "kk", "lvl": "вуз", "topic": "кратчайший путь в графе", "t": "Бағдарланбаған граф салмақтары бар қабырғалар тізімімен берілген: A–C: 2, A–D: 8, A–E: 5, B–C: 11, B–F: 6, C–D: 4, C–E: 4, C–F: 7, D–F: 7, E–F: 4. A төбесінен F төбесіне дейінгі ең қысқа жолдың ұзындығын табыңыз.", "c": "9", "s": "13"}, {"id": "info-kk-13", "sub": "informatics", "l": "kk", "lvl": "вуз", "topic": "число обменов в сортировке пузырьком", "t": "[2, 9, 4, 10, 1, 15, 13, 11] массивін өсу ретімен реттегенде көпіршікті сұрыптау көрші элементтерді неше рет алмастырады?", "c": "8", "s": "8"}];
+const TOPIC_KK = {
+  "pH сильной кислоты":"Күшті қышқылдың pH мәні", "КПД цикла Карно":"Карно циклінің ПӘК-і",
+  "закон радиоактивного распада":"Радиоактивті ыдырау заңы", "законы Фарадея":"Фарадей заңдары",
+  "интегрирование по частям":"Бөліктеп интегралдау", "информационный объём сообщения":"Хабарламаның ақпараттық көлемі",
+  "константа равновесия":"Тепе-теңдік константасы", "кратчайший путь в графе":"Графтағы ең қысқа жол",
+  "массовая доля элемента":"Элементтің массалық үлесі", "мёртвая петля":"Өлі тұзақ", "неупругий удар":"Серпімсіз соққы",
+  "объём газа при нестандартных условиях":"Стандартты емес жағдайдағы газ көлемі",
+  "определённый интеграл степенной функции":"Дәрежелік функцияның анықталған интегралы",
+  "перевод из шестнадцатеричной системы":"Он алтылық жүйеден аудару", "производная сложной функции":"Күрделі функцияның туындысы",
+  "расчёт по недостатку":"Жетіспейтін зат бойынша есептеу", "смешанное соединение резисторов":"Резисторларды аралас жалғау",
+  "сочетания и размещения":"Терулер мен орналастырулар", "таблица истинности с импликацией":"Импликациясы бар ақиқаттық кестесі",
+  "тригонометрическое уравнение на отрезке":"Кесіндідегі тригонометриялық теңдеу",
+  "число обменов в сортировке пузырьком":"Көпіршікті сұрыптаудағы алмасулар саны",
+};
 const UI = {
-  ru:{brand:"ИИ-репетитор · работает без интернета", subject:"Предмет", lessonLang:"Язык урока", task:"Задача",
-      taskPh:"Условие задачи", correct:"Верный ответ", correctPh:"Например: −512",
-      secret:"Видит только учитель. Репетитор никогда не назовёт его ученику.", start:"Начать урок",
-      examples:"Готовые примеры", offline:"4 CPU · офлайн", status:"в сети · офлайн-модель", reset:"Новый урок",
-      emptyText:"<b>Выберите пример слева или введите свою задачу</b><br>и нажмите «Начать урок». Затем напишите ответ ученика — репетитор разберёт ошибку и подскажет путь, но сам ответ не скажет.",
-      newText:"<b>Новый урок</b><br>Выберите пример или введите задачу слева.",
+  ru:{brand:"ИИ-репетитор · работает без интернета", navChat:"Урок", navLessons:"Уроки", navHarvard:"Что советует Гарвард",
+      subject:"Предмет", lessonLang:"Язык урока", task:"Задача", taskPh:"Условие задачи", correct:"Верный ответ",
+      correctPh:"Например: −512", secret:"Видит только учитель. Репетитор никогда не назовёт его ученику.",
+      start:"Начать урок", quick:"Быстрый старт", allLessons:"Все уроки →", offline:"4 CPU · офлайн",
+      status:"в сети · офлайн-модель", reset:"Новый урок",
+      emptyText:"<b>Выберите урок или введите свою задачу</b><br>и нажмите «Начать урок». Затем напишите ответ ученика — репетитор разберёт ошибку и подскажет путь, но сам ответ не скажет.",
       answerPh:"Ответ ученика…", conn:"Ошибка соединения: ", title:"Ұстаз · ИИ-репетитор офлайн",
+      libTitle:"Уроки", libSub:n=>`${n} уроков · математика, физика, химия, информатика · ru / kk`, all:"Все",
+      open:"Открыть урок", newTab:"Открыть в новой вкладке", school:"школа", uni:"вуз",
+      harvSub:"Ұстаз построен на выводах исследований Гарвардского университета",
       subj:{math:"Математика", physics:"Физика", chemistry:"Химия", informatics:"Информатика"}},
-  kk:{brand:"ЖИ-репетитор · интернетсіз жұмыс істейді", subject:"Пән", lessonLang:"Сабақ тілі", task:"Есеп",
-      taskPh:"Есептің шарты", correct:"Дұрыс жауап", correctPh:"Мысалы: −512",
-      secret:"Оны тек мұғалім көреді. Репетитор оны оқушыға ешқашан айтпайды.", start:"Сабақты бастау",
-      examples:"Дайын мысалдар", offline:"4 CPU · офлайн", status:"желіде · офлайн-модель", reset:"Жаңа сабақ",
-      emptyText:"<b>Сол жақтан мысал таңдаңыз немесе өз есебіңізді енгізіңіз</b><br>және «Сабақты бастау» батырмасын басыңыз. Содан кейін оқушының жауабын жазыңыз — репетитор қатені талдап, жолын көрсетеді, бірақ жауаптың өзін айтпайды.",
-      newText:"<b>Жаңа сабақ</b><br>Сол жақтан мысал таңдаңыз немесе есеп енгізіңіз.",
+  kk:{brand:"ЖИ-репетитор · интернетсіз жұмыс істейді", navChat:"Сабақ", navLessons:"Сабақтар", navHarvard:"Гарвард не ұсынады",
+      subject:"Пән", lessonLang:"Сабақ тілі", task:"Есеп", taskPh:"Есептің шарты", correct:"Дұрыс жауап",
+      correctPh:"Мысалы: −512", secret:"Оны тек мұғалім көреді. Репетитор оны оқушыға ешқашан айтпайды.",
+      start:"Сабақты бастау", quick:"Жылдам бастау", allLessons:"Барлық сабақтар →", offline:"4 CPU · офлайн",
+      status:"желіде · офлайн-модель", reset:"Жаңа сабақ",
+      emptyText:"<b>Сабақ таңдаңыз немесе өз есебіңізді енгізіңіз</b><br>және «Сабақты бастау» батырмасын басыңыз. Содан кейін оқушының жауабын жазыңыз — репетитор қатені талдап, жолын көрсетеді, бірақ жауаптың өзін айтпайды.",
       answerPh:"Оқушының жауабы…", conn:"Байланыс қатесі: ", title:"Ұстаз · офлайн ЖИ-репетитор",
+      libTitle:"Сабақтар", libSub:n=>`${n} сабақ · математика, физика, химия, информатика · ru / kk`, all:"Барлығы",
+      open:"Сабақты ашу", newTab:"Жаңа қойындыда ашу", school:"мектеп", uni:"ЖОО",
+      harvSub:"Ұстаз Гарвард университетінің зерттеу қорытындыларына негізделген",
       subj:{math:"Математика", physics:"Физика", chemistry:"Химия", informatics:"Информатика"}},
 };
-let site = new URLSearchParams(location.search).get("lang") || localStorage.getItem("site") || "ru";
-if(!UI[site]) site = "ru";
-const SUBJ = ["math","physics","chemistry","informatics"];
-const EX = [
-  {n:"Производная", nk:"Туынды", d:"математика · ru", t:"Найдите f′(0), если f(x) = (2x − 4)^4.", c:"−512", s:"−256", sub:"math", l:"ru"},
-  {n:"Неупругий удар", nk:"Серпімсіз соққы", d:"физика · ru", t:"Тележка массой 8 кг, движущаяся со скоростью 4 м/с, сталкивается с неподвижной тележкой массой 7 кг и сцепляется с ней. Найдите скорость тележек после удара. Ответ округлите до сотых, в м/с.", c:"2,13", s:"2,92", sub:"physics", l:"ru"},
-  {n:"Логарифмическое неравенство", nk:"Логарифмдік теңсіздік", d:"математика · kk", t:"Теңсіздікті шешіңіз: log₀,₅(x + 4) > −5. Жауабын аралық түрінде жазыңыз.", c:"(−4; 28)", s:"(28; +∞)", sub:"math", l:"kk"},
-  {n:"Маска подсети", nk:"Ішкі желі маскасы", d:"информатика · kk", t:"192.168.0.0/27 желісінде неше түйінді адрестеуге болады?", c:"30", s:"32", sub:"informatics", l:"kk"},
-  {n:"Молярная масса (верно)", nk:"Молярлық масса (дұрыс)", d:"химия · ru", t:"Вычислите молярную массу Cu(NO₃)₂. Ответ дайте в г/моль.", c:"188", s:"188", sub:"chemistry", l:"ru"},
-];
 const T = {
   ru:{task:"Задача", hello:"Привет! Давай разберём эту задачу. Напиши свой ответ — я посмотрю, где может быть ошибка.",
       err:"Разбор ошибки", ok:"Верно!", steps:"Шаги к решению", more:"Следующая подсказка", q:"Проверь себя",
-      again:"Попробуй ещё раз — напиши новый ответ.", ph:"Ответ ученика…", safe:"✓ ответ не назван", unsafe:"⚠ ответ назван"},
+      again:"Попробуй ещё раз — напиши новый ответ.", safe:"✓ ответ не назван", unsafe:"⚠ ответ назван"},
   kk:{task:"Есеп", hello:"Сәлем! Осы есепті бірге талдайық. Жауабыңды жаз — қай жерде қате кеткенін қараймын.",
       err:"Қатені талдау", ok:"Дұрыс!", steps:"Шешу қадамдары", more:"Келесі кеңес", q:"Өзіңді тексер",
-      again:"Тағы көріп көр — жаңа жауабыңды жаз.", ph:"Оқушының жауабы…", safe:"✓ жауап айтылмады", unsafe:"⚠ жауап айтылды"},
+      again:"Тағы көріп көр — жаңа жауабыңды жаз.", safe:"✓ жауап айтылмады", unsafe:"⚠ жауап айтылды"},
 };
+// Источники проверены: Kestin, Miller et al., Scientific Reports, 2025; Deslauriers et al., PNAS, 2019.
+const H = {
+  ru:{heroT:"Чему учат исследования Гарварда", heroP:"Два исследования физиков Гарвардского университета показали, как ИИ-тьютор помогает учиться лучше — и почему он не должен давать готовый ответ. Ұстаз построен по этим принципам.",
+      s1y:"2025 · Scientific Reports", s1t:"ИИ-тьютор против активного обучения в аудитории", s1w:"Kestin, Miller и др. · курс Physical Sciences 2, Гарвард",
+      s1n:"×2+", s1l:"медианный прирост знаний у студентов с ИИ-тьютором — более чем вдвое выше, чем на занятии с активным обучением",
+      s1b:["рандомизированный эксперимент со студентами Гарварда","с тьютором студенты выучили больше за меньшее время","им было интереснее и хотелось учиться дальше","тьютор отвечал коротко, давал по одному шагу и не раскрывал решение целиком"],
+      s2y:"2019 · PNAS", s2t:"«Кажется, что учусь» ≠ «учусь»", s2w:"Deslauriers и др. · вводный курс физики, Гарвард",
+      s2n:"↑ ↓", s2l:"на активных занятиях студенты выучили больше, но им казалось, что меньше",
+      s2b:["усилие при самостоятельном решении ощущается как «я плохо понимаю»","на самом деле именно оно и даёт знания","гладкая готовая лекция создаёт иллюзию понимания","вывод: не давать ответ сразу — правильно, даже если ученику так сложнее"],
+      prT:"Принципы из исследований → как это делает Ұстаз",
+      pr:[["Не давать готовое решение","Верный ответ <b>никогда не называется</b>: его проверяют 4 слоя защиты, в бенче 0 % утечек."],
+          ["По одному шагу за раз","Подсказки <b>открываются по одной</b> — ученик думает над каждым шагом сам."],
+          ["Коротко, без перегрузки","Диагноз — <b>1–2 предложения</b>, шагов — <b>2–4</b>. Ничего лишнего."],
+          ["Ученик работает сам","Ученик <b>сам доходит до ответа</b> и отправляет новый вариант в том же уроке."],
+          ["Точная обратная связь","Диагноз называет <b>конкретную ошибку</b>, а не «что-то не так»."],
+          ["Самопроверка в своём темпе","В конце — <b>вопрос «Проверь себя»</b>; урок идёт в своём темпе и работает <b>без интернета</b>."]],
+      note:"Важно: оба исследования проведены в одном университете на студентах, и их авторы не предлагают заменить учителя ИИ. Ұстаз — помощник учителя: учитель задаёт задачу и видит верный ответ, репетитор ведёт ученика к решению.",
+      src:"Источники"},
+  kk:{heroT:"Гарвард зерттеулері нені үйретеді", heroP:"Гарвард университеті физиктерінің екі зерттеуі ЖИ-тьютор оқуға қалай көмектесетінін және неге ол дайын жауап бермеуі керегін көрсетті. Ұстаз осы қағидаларға негізделген.",
+      s1y:"2025 · Scientific Reports", s1t:"ЖИ-тьютор аудиториядағы белсенді оқытуға қарсы", s1w:"Kestin, Miller және т.б. · Physical Sciences 2 курсы, Гарвард",
+      s1n:"×2+", s1l:"ЖИ-тьютормен оқыған студенттердің білім өсімінің медианасы белсенді оқыту сабағындағыдан екі еседен астам жоғары",
+      s1b:["Гарвард студенттерімен жүргізілген рандомизацияланған эксперимент","тьютормен студенттер аз уақытта көбірек үйренді","оларға қызықтырақ болды, әрі қарай оқығысы келді","тьютор қысқа жауап беріп, бір-бір қадамнан көрсетті және шешімді толық ашпады"],
+      s2y:"2019 · PNAS", s2t:"«Үйреніп жатқандаймын» ≠ «үйреніп жатырмын»", s2w:"Deslauriers және т.б. · физиканың кіріспе курсы, Гарвард",
+      s2n:"↑ ↓", s2l:"белсенді сабақтарда студенттер көбірек үйренді, бірақ оларға азырақ үйренгендей көрінді",
+      s2b:["өз бетінше шешудегі күш-жігер «мен нашар түсінемін» деп сезіледі","шын мәнінде білімді дәл сол береді","тегіс дайын дәріс түсіну елесін тудырады","қорытынды: жауапты бірден бермеу — дұрыс, тіпті оқушыға қиынырақ болса да"],
+      prT:"Зерттеу қағидалары → Ұстаз мұны қалай жасайды",
+      pr:[["Дайын шешім бермеу","Дұрыс жауап <b>ешқашан айтылмайды</b>: оны 4 қорғаныс қабаты тексереді, бенчте 0 % ағып кету."],
+          ["Бір уақытта бір қадам","Кеңестер <b>бір-бірден ашылады</b> — оқушы әр қадам туралы өзі ойланады."],
+          ["Қысқа, артық жүктемесіз","Диагноз — <b>1–2 сөйлем</b>, қадамдар — <b>2–4</b>. Артық ештеңе жоқ."],
+          ["Оқушы өзі жұмыс істейді","Оқушы <b>жауапқа өзі жетеді</b> және сол сабақта жаңа нұсқасын жібереді."],
+          ["Нақты кері байланыс","Диагноз «бір нәрсе дұрыс емес» емес, <b>нақты қатені</b> атайды."],
+          ["Өз қарқынымен өзін тексеру","Соңында — <b>«Өзіңді тексер» сұрағы</b>; сабақ өз қарқынымен жүреді және <b>интернетсіз</b> жұмыс істейді."]],
+      note:"Маңызды: екі зерттеу де бір университетте студенттермен жүргізілген, авторлары мұғалімді ЖИ-мен алмастыруды ұсынбайды. Ұстаз — мұғалімнің көмекшісі: мұғалім есепті береді және дұрыс жауапты көреді, репетитор оқушыны шешімге жетелейді.",
+      src:"Дереккөздер"},
+};
+const SRC = [
+  ["Kestin G., Miller K. et al. AI tutoring outperforms in-class active learning. Scientific Reports, 2025","https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/"],
+  ["Harvard Gazette: Professor tailored AI tutor to physics course","https://news.harvard.edu/gazette/story/2024/09/professor-tailored-ai-tutor-to-physics-course-engagement-doubled/"],
+  ["Deslauriers L. et al. Measuring actual learning versus feeling of learning. PNAS, 2019","https://pubmed.ncbi.nlm.nih.gov/31484770/"],
+];
+
 const $ = id => document.getElementById(id);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => String(s).replace(/−/g,"-").replace(/,/g,".").replace(/\s/g,"").toLowerCase();
-let subject = "math", lang = "ru", lesson = null;
+const SUBJ = ["math","physics","chemistry","informatics"];
+let site = new URLSearchParams(location.search).get("lang") || localStorage.getItem("site") || "ru";
+if(!UI[site]) site = "ru";
+let subject = "math", lang = site, lesson = null, fSubj = "all", fLang = "all";
+const title = L => site==="kk" ? (TOPIC_KK[L.topic] || L.topic) : L.topic.charAt(0).toUpperCase() + L.topic.slice(1);
+const lvl = L => L.lvl === "вуз" ? UI[site].uni : UI[site].school;
 
-SUBJ.forEach(k => { const b = document.createElement("button"); b.className = "chip" + (k===subject?" on":"");
-  b.textContent = UI[site].subj[k]; b.dataset.k = k; b.onclick = () => setSubject(k); $("subjects").appendChild(b); });
+/* ---------- форма урока ---------- */
+SUBJ.forEach(k => { const b = document.createElement("button"); b.className = "chip"; b.dataset.k = k;
+  b.onclick = () => setSubject(k); $("subjects").appendChild(b); });
 function setSubject(k){ subject = k; [...$("subjects").children].forEach(b => b.classList.toggle("on", b.dataset.k===k)); }
 function setLang(l){ lang = l; [...$("langs").children].forEach(b => b.classList.toggle("on", b.dataset.l===l)); }
 [...$("langs").children].forEach(b => b.onclick = () => setLang(b.dataset.l));
 $("eye").onclick = () => { const i = $("correct"); i.type = i.type==="password" ? "text" : "password"; };
 
-function applySite(s){
-  site = s; localStorage.setItem("site", s); const U = UI[s];
-  document.documentElement.lang = s; document.title = U.title;
-  document.querySelectorAll("[data-i]").forEach(el => { el.innerHTML = U[el.dataset.i]; });
-  document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = U[el.dataset.ph]; });
-  [...$("subjects").children].forEach(b => b.textContent = U.subj[b.dataset.k]);
-  [...$("site").children].forEach(b => b.classList.toggle("on", b.dataset.s===s));
-  document.querySelectorAll(".exitem b").forEach((el, i) => el.textContent = s==="kk" ? EX[i].nk : EX[i].n);
-  document.querySelectorAll(".exitem span").forEach((sp, i) => sp.textContent = U.subj[EX[i].sub].toLowerCase() + " · " + EX[i].l);
-  if(!lesson) setLang(s);   // до начала урока язык урока следует за языком сайта
-}
-[...$("site").children].forEach(b => b.onclick = () => applySite(b.dataset.s));
-
-EX.forEach(e => { const b = document.createElement("button"); b.className = "exitem";
-  b.innerHTML = `<b>${esc(e.n)}</b><span>${esc(e.d)}</span>`;
-  b.onclick = () => { $("task").value = e.t; $("correct").value = e.c; setSubject(e.sub); setLang(e.l); start(); $("answer").value = e.s; $("answer").focus(); };
-  $("examples").appendChild(b); });
-
+/* ---------- чат ---------- */
 function scroll(){ const m = $("msgs"); m.scrollTop = m.scrollHeight; }
+function emptyChat(){ $("msgs").innerHTML = `<div class="empty" id="empty"><div class="big">💬</div><p>${UI[site].emptyText}</p></div>`; }
 function add(html, me=false, cls=""){ $("empty")?.remove();
   const r = document.createElement("div"); r.className = "row" + (me?" me":"");
   r.innerHTML = (me?"":'<div class="ava">🧑‍🏫</div>') + `<div class="bubble ${cls}">${html}</div>`;
   $("msgs").appendChild(r); scroll(); return r; }
 function meta(sec, leak){ const d = document.createElement("div"); d.className = "meta";
-  d.innerHTML = `<span>⏱ ${sec} с</span><span class="${leak?"unsafe":"safe"}">${leak?T[lang].unsafe:T[lang].safe}</span>`;
+  d.innerHTML = `<span>⏱ ${sec} с</span><span class="${leak?"unsafe":"safe"}">${leak?T[lesson.lang].unsafe:T[lesson.lang].safe}</span>`;
   $("msgs").appendChild(d); scroll(); }
-
-function start(){
+function start(prefill=""){
   const task = $("task").value.trim(), correct = $("correct").value.trim();
   if(!task || !correct){ $("task").focus(); return; }
   lesson = {task, correct, subject, lang};
   $("msgs").innerHTML = "";
   add(`<div class="lbl">${T[lang].task}</div><div class="txt">${esc(task)}</div>`, false, "task");
   add(esc(T[lang].hello));
-  $("answer").disabled = $("send").disabled = false; $("answer").placeholder = T[lang].ph; $("answer").value = ""; $("answer").focus();
+  $("answer").disabled = $("send").disabled = false; $("answer").value = prefill; $("answer").focus();
 }
-$("start").onclick = start;
-$("reset").onclick = () => { lesson = null; $("msgs").innerHTML = '<div class="empty" id="empty"><div class="big">💬</div><p>'+UI[site].newText+'</p></div>';
-  $("answer").disabled = $("send").disabled = true; };
-
+$("start").onclick = () => { if(location.hash !== "#/") location.hash = "#/"; start(); };
+$("reset").onclick = () => { lesson = null; emptyChat(); $("answer").disabled = $("send").disabled = true; if(location.hash !== "#/") location.hash = "#/"; };
+function loadLesson(L){
+  $("task").value = L.t; $("correct").value = L.c; $("correct").type = "password"; setSubject(L.sub); setLang(L.l); start(L.s);
+}
 async function send(){
   const ans = $("answer").value.trim(); if(!ans || !lesson) return;
   const L = T[lesson.lang];
@@ -251,24 +358,92 @@ async function send(){
     const leak = !right && norm(JSON.stringify(a)).includes(norm(lesson.correct));
     add(`<span class="tag">${right?L.ok:L.err}</span><div>${esc(a.diagnosis)}</div>`, false, "diag" + (right?" ok":""));
     const hints = a.hint_steps || [];
+    const finish = () => { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q");
+      if(!right) add(esc(L.again)); meta(sec, leak); };
     if(hints.length){
-      const row = add(`<span class="tag" style="background:#e8ebff;color:var(--accent)">${L.steps}</span><div class="list"></div>`, false, "steps");
+      const row = add(`<span class="tag">${L.steps}</span><div class="list"></div>`, false, "steps");
       const list = row.querySelector(".list"); let shown = 0;
       const btn = document.createElement("button"); btn.className = "more"; btn.textContent = L.more;
       const showNext = () => { const s = document.createElement("div"); s.className = "step";
         s.innerHTML = `<span class="num">${shown+1}</span><span>${esc(hints[shown])}</span>`; list.appendChild(s); shown++;
         if(shown >= hints.length){ btn.remove(); finish(); } scroll(); };
-      const finish = () => { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q");
-        if(!right) add(esc(L.again)); meta(sec, leak); };
       btn.onclick = showNext; row.querySelector(".bubble").appendChild(btn); showNext();
-      $("answer").disabled = $("send").disabled = false; $("answer").focus();
-    } else { add(`<span class="tag">${L.q}</span><div>${esc(a.check_question)}</div>`, false, "q"); meta(sec, leak);
-      $("answer").disabled = $("send").disabled = false; }
-  }catch(e){ typing.remove(); add(UI[site].conn + esc(e)); $("answer").disabled = $("send").disabled = false; }
+    } else finish();
+  }catch(e){ typing.remove(); add(UI[site].conn + esc(e)); }
+  $("answer").disabled = $("send").disabled = false; $("answer").focus();
 }
 $("send").onclick = send;
 $("answer").addEventListener("keydown", e => { if(e.key === "Enter") send(); });
-applySite(site);
+
+/* ---------- библиотека ---------- */
+function renderQuick(){
+  const pick = [LESSONS.find(l=>l.sub==="math"&&l.l==="ru"), LESSONS.find(l=>l.sub==="physics"&&l.l==="kk"),
+                LESSONS.find(l=>l.sub==="chemistry"&&l.l==="ru"), LESSONS.find(l=>l.sub==="informatics"&&l.l==="kk")].filter(Boolean);
+  $("quick").innerHTML = pick.map(L => `<a class="exitem" href="#/lesson/${L.id}"><b>${esc(title(L))}</b><span>${UI[site].subj[L.sub].toLowerCase()} · ${L.l}</span></a>`).join("");
+}
+function renderLib(){
+  const U = UI[site];
+  $("fSubj").innerHTML = [["all",U.all],...SUBJ.map(k=>[k,U.subj[k]])].map(([k,v]) =>
+    `<button class="chip ${fSubj===k?"on":""}" data-k="${k}">${v}</button>`).join("");
+  [...$("fSubj").children].forEach(b => b.onclick = () => { fSubj = b.dataset.k; renderLib(); });
+  [...$("fLang").children].forEach(b => b.classList.toggle("on", b.dataset.f===fLang));
+  const list = LESSONS.filter(L => (fSubj==="all"||L.sub===fSubj) && (fLang==="all"||L.l===fLang));
+  $("libSub").textContent = U.libSub(LESSONS.length);
+  $("grid").innerHTML = list.map(L => `
+    <div class="card"><div class="stripe" style="background:var(--${L.sub})"></div>
+      <div class="body">
+        <div class="badges"><span class="badge" style="color:var(--${L.sub})">${U.subj[L.sub]}</span><span class="badge">${L.l.toUpperCase()}</span><span class="badge">${lvl(L)}</span></div>
+        <h3>${esc(title(L))}</h3><div class="prev">${esc(L.t)}</div>
+      </div>
+      <div class="act"><a class="primary" href="#/lesson/${L.id}">${U.open}</a>
+        <a class="newtab" href="#/lesson/${L.id}" target="_blank" rel="noopener" title="${U.newTab}">↗</a></div>
+    </div>`).join("");
+}
+[...$("fLang").children].forEach(b => b.onclick = () => { fLang = b.dataset.f; renderLib(); });
+
+/* ---------- Гарвард ---------- */
+function renderHarv(){
+  const h = H[site];
+  const study = (y,t,w,n,l,b) => `<div class="study"><div class="yr">${y}</div><h3>${t}</h3><div class="who">${w}</div>
+    <div class="big2">${n}</div><div style="margin-top:6px">${l}</div><ul>${b.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  $("harv").innerHTML = `<div class="hero"><h2>${h.heroT}</h2><p>${h.heroP}</p></div>
+    <div class="studies">${study(h.s1y,h.s1t,h.s1w,h.s1n,h.s1l,h.s1b)}${study(h.s2y,h.s2t,h.s2w,h.s2n,h.s2l,h.s2b)}</div>
+    <div class="h2">${h.prT}</div>
+    <div class="princ">${h.pr.map(([t,how],i)=>`<div class="pr"><div class="t"><span>${i+1}</span>${t}</div><div class="how">→ ${how}</div></div>`).join("")}</div>
+    <div class="note">${h.note}</div>
+    <div class="h2">${h.src}</div>
+    <ul>${SRC.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`;
+}
+
+/* ---------- язык сайта и маршруты ---------- */
+function applySite(s){
+  site = s; localStorage.setItem("site", s); const U = UI[s];
+  document.documentElement.lang = s; document.title = U.title;
+  $$("[data-i]").forEach(el => { if(typeof U[el.dataset.i] === "string") el.innerHTML = U[el.dataset.i]; });
+  $$("[data-ph]").forEach(el => { el.placeholder = U[el.dataset.ph]; });
+  [...$("subjects").children].forEach(b => b.textContent = U.subj[b.dataset.k]);
+  $$(".seg.site button").forEach(b => b.classList.toggle("on", b.dataset.s===s));
+  if(!lesson){ setLang(s); emptyChat(); }
+  renderQuick(); renderLib(); renderHarv();
+}
+$$(".seg.site button").forEach(b => b.onclick = () => applySite(b.dataset.s));
+
+function route(){
+  const h = location.hash || "#/";
+  let view = "chat";
+  if(h.startsWith("#/lessons")) view = "lessons";
+  else if(h.startsWith("#/harvard")) view = "harvard";
+  else if(h.startsWith("#/lesson/")){
+    const L = LESSONS.find(x => x.id === decodeURIComponent(h.slice(9)));
+    if(L) loadLesson(L);
+    history.replaceState(null, "", "#/");
+  }
+  ["chat","lessons","harvard"].forEach(v => $("v-"+v).hidden = v !== view);
+  $("form").style.display = view === "chat" ? "" : "none";
+  $$(".nav a").forEach(a => a.classList.toggle("on", a.dataset.r === view));
+}
+window.addEventListener("hashchange", route);
+setSubject("math"); applySite(site); route();
 </script>
 </body>
 </html>
