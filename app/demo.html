@@ -325,7 +325,7 @@ function steps(L, hints, label, finish){
   const row = add(`<span class="tag">${label}</span><div class="list"></div>`, false, "steps");
   const list = row.querySelector(".list"); let shown = 0;
   const btn = document.createElement("button"); btn.className = "more"; btn.textContent = L.more;
-  const showNext = () => { const s = document.createElement("div"); s.className = "step";
+  const showNext = () => { if(shown >= hints.length) return; const s = document.createElement("div"); s.className = "step";
     s.innerHTML = `<span class="num">${shown+1}</span><span>${esc(hints[shown])}</span>`; list.appendChild(s); shown++;
     if(shown >= hints.length){ btn.remove(); finish(); } scroll(); };
   btn.onclick = showNext; row.querySelector(".bubble").appendChild(btn); showNext();
