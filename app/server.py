@@ -14,6 +14,7 @@ import re
 from app.examples import index
 from app.guard import strict_leak
 from app.prompt_format import split_hints
+from app.solver import fmt_all, matches, same_answer, solve
 from app.tutor import Tutor, safe_answer
 
 app = FastAPI(title="AI Tutor")
@@ -72,10 +73,18 @@ def demo_tutor(req: DemoRequest):
     lang = "kk" if req.language == "kk" else "ru"
     ex, score = index().best(req.task, lang, req.subject)
     subject = req.subject or (ex["subject"] if ex else "math")
-    known = bool((req.correct_answer or "").strip())
+    given = bool((req.correct_answer or "").strip())
+    # Своя задача ученика: для типовых задач верный ответ вычисляем кодом (app/solver.py).
+    solved = None if given else solve(req.task)
+    known = given or solved is not None
+    correct = req.correct_answer if given else (fmt_all(solved) if solved else UNKNOWN)
+    student = (req.student_answer or "").strip()
+    if student and known and (same_answer(student, correct) if given else matches(student, solved)):
+        # Ответ верный — модель не нужна, хвалим сразу.
+        return {"right": True, "known": True, "diagnosis": "", "hint_steps": [], "check_question": "",
+                "topic": ex["topic"] if ex else None, "similarity": round(score, 2)}
     row = {"subject": subject, "language": lang, "task": req.task,
-           "correct_answer": req.correct_answer if known else UNKNOWN,
-           "student_answer": (req.student_answer or "").strip() or DONT_KNOW[lang]}
+           "correct_answer": correct, "student_answer": student or DONT_KNOW[lang]}
     parsed, _ = tutor.answer(row, fewshot=[ex] if ex else [])
     out = parsed.to_dict() if parsed else {"diagnosis": "", "hint_steps": [], "check_question": ""}
     source = "model"
@@ -86,7 +95,7 @@ def demo_tutor(req: DemoRequest):
         if len(steps) >= 2 and not (known and strict_leak(" ".join(steps), row["correct_answer"],
                                                           req.task, row["student_answer"])):
             out["hint_steps"], source = steps, "library"
-    out.update(known=known, topic=ex["topic"] if ex else None, similarity=round(score, 2), source=source)
+    out.update(right=False, known=known, topic=ex["topic"] if ex else None, similarity=round(score, 2), source=source)
     return out
 
 
